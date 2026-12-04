@@ -19,7 +19,8 @@ works offline, and keeps all your data as plain files in this repository.
   recognition as photos and take longer (roughly 5–15 s per page). Recipes are marked "check" because a book's
   layout can fool the reader. The file is read by GitHub in your private repo and deleted afterwards. The app uploads
   up to 50 MB; for bigger files, put them in the repo's `books/` folder (GitHub website or git) and they're picked up
-  automatically. Imports run on GitHub Actions minutes (private repos get 2,000 free minutes a month).
+  automatically. From v59 imports run on your NAS (see `nas/README.md` in the data repository), using no GitHub
+  Actions minutes.
 - **Photos from the web:** recipes without a picture (typed in, pasted, books without photos, and all the ones you
   already have) get one automatically: Wikipedia first, then Pixabay (with your free key), then Openverse (openly
   licensed photos, no key, a few per run). The GitHub job does it, 40 recipes per sync, and each recipe is only tried
@@ -33,7 +34,7 @@ works offline, and keeps all your data as plain files in this repository.
 - **Ideas from the web ("What should I cook?"):** tick ingredients you have (things about to expire are preselected,
   and you can add others), then **Suggest recipes**. TheMealDB (free, English, ~700 recipes) answers within seconds.
   GialloZafferano, Il Cucchiaio d'Argento, Chefkoch and BBC Good Food are searched by the GitHub job in each site's
-  language (results in about a minute, a few Actions minutes per search). Each result shows which of your ingredients
+  language (results in about a minute, run by the importer on the NAS). Each result shows which of your ingredients
   it uses and what's missing; recipes with more missing ingredients than your limit (Settings → Online, default 3;
   salt, pepper, oil and water don't count) are tucked away under "show more". **Save** adds one to your recipes with
   its photo. Sources can be switched on/off one by one. Sites can change their pages or block automated searches;
@@ -122,6 +123,15 @@ your `data/` files, so copying it can't overwrite your recipes. (`ricette-data/.
 delete are listed in the version's entry below. (Older entries say "copy the contents of `app/`": earlier zips had
 an extra `app/` folder.)
 
+- **Imports on the NAS, no more Actions minutes (v59, Dec 4, data repository only):** GitHub's free Actions minutes
+  ran out and imports stopped. Now a container on the NAS (UGREEN DH4300 Plus) does what the import workflow did: it
+  checks GitHub every minute, runs `scripts/import-recipes.mjs` when something is waiting, and saves the result, so
+  links, photos (with the AI model, run by Ollama on the NAS), books, receipts and online searches use no Actions
+  minutes. It also sends the expiry reminders every morning. Copy `ricette-data/` into the data repository in one
+  commit (5 files: the new `nas/compose.yaml`, `nas/worker.mjs` and `nas/README.md`, and the changed
+  `.github/workflows/import-recipes.yml` and `.github/workflows/expiry-reminders.yml`, in the hidden `.github`
+  folder), then follow `nas/README.md` to set up the NAS (token, folder, Docker project). The two workflows no longer
+  start by themselves (they can still be run by hand as a spare). The app stays v58.3. Nothing to delete.
 - **Dried shiitake go with the dry goods (v58.3, Nov 26):** nothing to copy into ricette-app by hand; this went straight
   to the app repository. "Funghi shiitake secchi" was read as fresh shiitake and landed in Frutta e verdura; the food
   dictionary now knows dried shiitake as dried mushrooms. Items, pantry products and recipes already saved are fixed
@@ -459,12 +469,13 @@ Your recipes, pantry and settings stay as they are.
 | `images/` | recipe photos (created automatically) |
 | `scripts/import-recipes.mjs` | reads recipe pages for pasted links |
 | `scripts/ocr.mjs` | reads photographed pages with Tesseract (columns, line sizes, paragraphs) |
-| `scripts/recipe-ai.mjs` | puts the text of recipe photos in order with a small open AI model (Ollama, on GitHub's machine) |
+| `scripts/recipe-ai.mjs` | puts the text of recipe photos in order with a small open AI model (Ollama, on the NAS) |
 | `scripts/lib/` | copies of the app's recipe reading code (`recipe-text.js`, `parse.js`, `dish-image.js`) |
-| `.github/workflows/import-recipes.yml` | runs the importer when you paste a link |
+| `nas/` | the importer for the NAS (v59): `compose.yaml` for UGREEN Docker, `worker.mjs`, setup in `nas/README.md` |
+| `.github/workflows/import-recipes.yml` | the importer on GitHub, now only started by hand (a spare for when the NAS is off) |
 | `push/` | notification keys and the devices that turned reminders on (created automatically) |
 | `scripts/expiry-reminders.mjs` | builds the daily expiry notifications |
-| `.github/workflows/expiry-reminders.yml` | runs it every morning |
+| `.github/workflows/expiry-reminders.yml` | runs it on GitHub, by hand only (the NAS sends the reminders every morning) |
 | `.github/workflows/publish-app.yml` | publishes `app/` to GitHub Pages when the app changes |
 | `tests/` | automated tests (not needed to use the app) |
 
