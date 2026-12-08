@@ -8,7 +8,11 @@ import { esc, round, num, qtyText, fmtMin, kcalText, protText } from './ui/forma
 import { setupRecipeView, viewRecipe, openRecipeMenu, openStageMenu } from './views/recipe.js';
 import { setupEditView, viewEdit, afterEditRender, editClick, editInput, editKeydown, editFocusOut, editSorted, editIngredients, editIngText, editSteps, editTags, editMarkClean, editIsDirty, confirmLeaveEdit } from './views/edit.js';
 
-const APP_VERSION = 'v58.3';
+const APP_VERSION = 'v60';
+// v60: running as the Android app (Capacitor): the files are inside the APK, so no service worker; updates are new APKs.
+const NATIVE = Boolean(window.Capacitor?.isNativePlatform?.());
+// where the APKs are published (GitHub Releases of the public app repository)
+const APK_RELEASES = 'https://api.github.com/repos/nannolo45/ricette-app/releases/latest';
 import { stageOf, stagePlan, stageCounts } from './recipe-stage.js';
 import { route, renderShell as renderShellFrame, setActiveTab, updateSyncBadge as shellSyncBadge, paint } from './shell.js';
 import {
@@ -541,13 +545,24 @@ function changed() {
   syncTimer = setTimeout(runSync, 1500);
 }
 
+// v60: changes made offline wait on the device and go up on their own: right away when the connection comes back
+// (the 'online' event), when the app is opened again, and meanwhile now and then (15 s, 30 s, 1 min … up to 4 min).
+// Other errors (token, permissions) wait for the next change or tap instead of retrying in a loop.
+let syncRetry = 0;
 async function runSync() {
   if (!isConfigured()) { updateSyncBadge(); return; }
   updateSyncBadge(true);
-  await syncNow();
+  const res = await syncNow();
   postSync();
   updateSyncBadge();
-  if (state.meta.dirty) { clearTimeout(syncTimer); syncTimer = setTimeout(runSync, 1500); }
+  clearTimeout(syncTimer);
+  if (res?.ok) {
+    syncRetry = 0;
+    if (state.meta.dirty) syncTimer = setTimeout(runSync, 1500);
+  } else if (state.meta.dirty && (res?.offline || res?.error === 'network')) {
+    syncRetry = Math.min(syncRetry + 1, 5);
+    syncTimer = setTimeout(runSync, 15_000 * 2 ** (syncRetry - 1));
+  }
 }
 
 function updateSyncBadge(syncing = isSyncing()) { shellSyncBadge(syncing); }
@@ -5078,13 +5093,18 @@ function applyLang(code) {
 function handleShareTarget() {
   const params = new URLSearchParams(location.search);
   const candidate = params.get('url') || params.get('text') || '';
-  const match = candidate.match(/https?:\/\/\S+/);
-  if (match) {
-    queueImport(match[0]);
-    saveSettings({ recipeSeg: 'try' });
-    history.replaceState(null, '', location.pathname + '#/recipes');
-  }
+  if (shareIn(candidate)) history.replaceState(null, '', location.pathname + '#/recipes');
 }
+
+// A link shared into the app goes into the import queue. The Android app also calls this while it's open (v60).
+function shareIn(text) {
+  const match = String(text || '').match(/https?:\/\/\S+/);
+  if (!match) return false;
+  queueImport(match[0]);
+  saveSettings({ recipeSeg: 'try' });
+  return true;
+}
+window.ricetteShare = (text) => { if (shareIn(text)) location.hash = '#/recipes'; };
 
 // ---------- start ----------
 
@@ -5103,6 +5123,7 @@ async function start() {
   setupEditView({ ui, modal, uid, withFoods, parseIngs, ingredientsOf, grip, openModal, foodState, foodFieldHtml, foodFieldClick, wireFoodField, applyFoodChoice, deptGuess: (name) => deptOf({ name }), nutritionLine, autoTags, tagDefs, autoLabel, folderOf, folderOptions, recipeFolderId, folderHref, countryName, booksDatalist, photoStrip, photoTag, lookForDishPhoto, deleteRecipeUndoable });
   setupRecipeView({ ui, modal, stageOfR, tagDefs, tagLabel, nutritionOf, nutritionBox, folderHref, recipeFolderId, folderOf, coverOf, photoTag, timesLine, sourceLabel, ingredientsOf, servingsFor, openModal, changed, setStage, deleteRecipeUndoable, folderOptions });
   await load();
+  keepStorage();
   refreshUserFoods();
   await autoConfigure();
   applyLang(state.settings.lang);
@@ -5155,7 +5176,7 @@ async function start() {
 
 // ---------- app updates ----------
 
-function showUpdateBar(worker) {
+function showUpdateBar(worker, downloadUrl) {
   let bar = $('#update-bar');
   if (!bar) {
     bar = document.createElement('div');
@@ -5165,6 +5186,7 @@ function showUpdateBar(worker) {
   }
   bar.innerHTML = `<span>${esc(t('updateReady'))}</span><button class="btn small primary" type="button">${esc(t('updateNow'))}</button>`;
   bar.querySelector('button').onclick = () => {
+    if (downloadUrl) { location.href = downloadUrl; return; } // Android app: the new APK, opened in the browser
     bar.querySelector('button').disabled = true;
     ui.reloadOnUpdate = true;
     worker.postMessage({ type: 'SKIP_WAITING' });
@@ -5172,6 +5194,7 @@ function showUpdateBar(worker) {
 }
 
 async function setupUpdates() {
+  if (NATIVE) { apkUpdates(); return; }
   if (!('serviceWorker' in navigator)) return;
   let reg;
   try { reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); } catch { return; }
@@ -5196,6 +5219,39 @@ async function setupUpdates() {
   const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   setInterval(check, 30 * 60 * 1000);
+}
+
+// v60: a browser may clear a site's storage when the phone runs low on space (Firefox does, for sites it hasn't
+// been told to keep). That takes the offline copy of the app and the changes not yet synced with it. Ask to keep it.
+// The Android app keeps its data like any app, so it doesn't need this.
+async function keepStorage() {
+  if (NATIVE || !navigator.storage?.persist) return;
+  try { if (!(await navigator.storage.persisted())) await navigator.storage.persist(); } catch { /* not allowed here */ }
+}
+
+// v60, Android app: look for a newer APK (at most every 6 hours, only online) and offer it in the update bar.
+// Tapping it opens the download in the browser; installing it over this one keeps the data.
+const versionParts = (v) => String(v || '').replace(/^\D+/, '').split('.').map((n) => Number(n) || 0);
+function newerVersion(a, b) {
+  const x = versionParts(a); const y = versionParts(b);
+  for (let i = 0; i < Math.max(x.length, y.length); i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
+}
+function apkUpdates() {
+  const check = async () => {
+    if (!navigator.onLine || Date.now() - (apkUpdates.last || 0) < 6 * 3600 * 1000) return;
+    apkUpdates.last = Date.now();
+    try {
+      const res = await fetch(APK_RELEASES, { headers: { Accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(15_000) });
+      if (!res.ok) return;
+      const rel = await res.json();
+      const apk = (rel.assets || []).find((a) => /\.apk$/i.test(a.name));
+      if (!apk || !newerVersion(rel.tag_name, APP_VERSION)) return;
+      showUpdateBar(null, apk.browser_download_url);
+    } catch { /* offline or GitHub busy: next time */ }
+  };
+  check();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
 }
 
 start();
