@@ -123,6 +123,17 @@ your `data/` files, so copying it can't overwrite your recipes. (`ricette-data/.
 delete are listed in the version's entry below. (Older entries say "copy the contents of `app/`": earlier zips had
 an extra `app/` folder.)
 
+- **Android app, and a sturdier offline start (v60, Dec 8):** nothing to copy by hand; this went straight to the app
+  repository. Ricette is now also a real Android app (APK) with the app's files inside it, so it always starts without
+  internet; the browser version keeps working as before. Your data stays on the phone and goes to GitHub as soon as
+  there's a connection: right away when it comes back, when you open the app, and every so often while you wait.
+  To get it: add the two signing secrets once (see **Android app** below), then open the latest release on
+  github.com/nannolo45/ricette-app/releases on the phone and install `ricette.apk`. In the new app, open Settings and
+  enter user, repository and token once (it doesn't share storage with Firefox: sync there first). The app tells you
+  when a newer APK is out. Also for the browser version: it asks the browser to keep its storage (Firefox may clear
+  a site's offline copy and unsynced changes when space runs low, which looks like "it doesn't start offline"); a
+  sync on a connection that carries nothing gives up after a minute instead of hanging; failed syncs retry with a
+  growing pause instead of every 1.5 s; if the app can't start it says so with a Try again button. Nothing to delete.
 - **Imports on the NAS, no more Actions minutes (v59, Dec 4, data repository only):** GitHub's free Actions minutes
   ran out and imports stopped. Now a container on the NAS (UGREEN DH4300 Plus) does what the import workflow did: it
   checks GitHub every minute, runs `scripts/import-recipes.mjs` when something is waiting, and saves the result, so
@@ -516,6 +527,26 @@ Everything else is identical, and you can switch the visibility later in the rep
    - iPhone/iPad (Safari): Share → *Add to Home Screen*
    - Android (Chrome): ⋮ → *Install app*. You can then share a recipe page from the browser straight into the app.
    - Desktop (Chrome/Edge): the install icon in the address bar
+
+## Android app
+
+The same app, packaged as an APK with [Capacitor](https://capacitorjs.com): the web files above are copied into the
+APK (the list is the service worker's `SHELL` in `sw.js`, plus `guide/`), so it starts offline every time and keeps
+its data like any Android app. It can scan barcodes (camera), take photos, and receive links from *Share → Ricette*.
+Expiry notifications are the browser version's for now.
+
+- **Builds:** `.github/workflows/apk.yml` builds it whenever the app changes on `main` and publishes it as a release
+  named after the version (`v60`, …) with the file `ricette.apk`. The repository is public, so this costs no Actions
+  minutes. The app checks the latest release (at most every 6 hours) and shows "New version available"; the button
+  downloads the APK, and installing it over the old one keeps the data.
+- **Signing key (once):** add the repository secrets `RICETTE_KEYSTORE_BASE64` and `RICETTE_KEYSTORE_PASSWORD`
+  (Settings → Secrets and variables → Actions). Every APK must be signed with the same key, or Android won't install
+  it as an update. Without the secrets the workflow only makes a debug APK, kept for a week under the run's Artifacts.
+- **On a computer** (Node 24, JDK 21, Android SDK): `tools/apk/build.sh`, with `RICETTE_KEYSTORE` and
+  `RICETTE_KEYSTORE_PASSWORD` set for a signed APK.
+- **What's where:** `package.json`, `capacitor.config.json`, `android/` (the Android project; the share intent is in
+  `MainActivity.java`, permissions in `AndroidManifest.xml`), `tools/apk/` (build scripts). `www/` and
+  `node_modules/` are made by the build and not kept in git.
 
 ## Recipes from photos: what to expect
 
