@@ -6,9 +6,9 @@ import { askConfirm, toast } from './ui/dialogs.js';
 import { emptyState } from './ui/empty.js';
 import { esc, round, num, qtyText, fmtMin, kcalText, protText } from './ui/format.js';
 import { setupRecipeView, viewRecipe, openRecipeMenu, openStageMenu } from './views/recipe.js';
-import { setupEditView, viewEdit, afterEditRender, editClick, editInput, editKeydown, editFocusOut, editSorted, editIngredients, editIngText, editSteps, editTags, editMarkClean, editIsDirty, confirmLeaveEdit } from './views/edit.js';
+import { setupEditView, viewEdit, afterEditRender, editClick, editInput, editKeydown, editFocusOut, editSorted, editIngredients, editIngText, editSteps, editStepPhotos, editTags, editMarkClean, editIsDirty, confirmLeaveEdit } from './views/edit.js';
 
-const APP_VERSION = 'v60';
+const APP_VERSION = 'v61';
 // v60: running as the Android app (Capacitor): the files are inside the APK, so no service worker; updates are new APKs.
 const NATIVE = Boolean(window.Capacitor?.isNativePlatform?.());
 // where the APKs are published (GitHub Releases of the public app repository)
@@ -4970,6 +4970,7 @@ function saveRecipe(form) {
     image: form.image.value.trim(),
     ingredients: editIngredients(),
     steps: editSteps(),
+    stepPhotos: editStepPhotos(),
     notes: form.notes.value.trim(),
     cuisine: form.cuisine ? form.cuisine.value.trim() : prev.cuisine,
     ...editTags(),

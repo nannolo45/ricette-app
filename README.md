@@ -123,6 +123,12 @@ your `data/` files, so copying it can't overwrite your recipes. (`ricette-data/.
 delete are listed in the version's entry below. (Older entries say "copy the contents of `app/`": earlier zips had
 an extra `app/` folder.)
 
+- **Step photos from GialloZafferano (v61, Dec 30):** a recipe imported from a link now brings the photos of each
+  step, shown under that step (tap one to enlarge); before, only the dish photo came over. The loose numbers in the
+  text ("noce moscata 1") were references to those photos and are taken out. Other sites work too when they give a
+  photo with each step. Recipes already imported from GialloZafferano get their photos by themselves from the
+  importer, a few at a time; a step you rewrote keeps your text. In the editor the photos move with their step.
+  Data: `stepPhotos` on a recipe, one list of `images/steps/…` paths per step (data repository: `scripts/lib/step-photos.js`).
 - **Android app, and a sturdier offline start (v60, Dec 8):** nothing to copy by hand; this went straight to the app
   repository. Ricette is now also a real Android app (APK) with the app's files inside it, so it always starts without
   internet; the browser version keeps working as before. Your data stays on the phone and goes to GitHub as soon as
