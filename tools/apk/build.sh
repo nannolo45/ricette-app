@@ -25,7 +25,8 @@ if [ -n "${RICETTE_KEYSTORE:-}" ]; then TASK=assembleRelease; KIND=release; else
 ./gradlew --no-daemon "$TASK" -PricetteVersionName="$VERSION" -PricetteVersionCode="$CODE"
 OUT=app/build/outputs/apk/$KIND
 SRC=$(ls "$OUT"/*.apk | head -1)
-DEST="$OUT/ricette-$VERSION$([ "$KIND" = debug ] && echo -debug).apk"
+SUFFIX=""; if [ "$KIND" = debug ]; then SUFFIX=-debug; fi # not inside $(…): set -e would stop a release build here
+DEST="$OUT/ricette-$VERSION$SUFFIX.apk"
 mv "$SRC" "$DEST"
 echo "APK: android/$DEST"
 [ -n "${GITHUB_OUTPUT:-}" ] && { echo "apk=android/$DEST"; echo "version=$VERSION"; echo "kind=$KIND"; } >> "$GITHUB_OUTPUT"
