@@ -36,11 +36,18 @@ export function isConfigured() {
 
 function branch() { return state.settings.branch || 'main'; }
 
+// v60: a connection that is there but carries nothing (weak signal, a Wi-Fi that wants a login) must not leave a
+// sync hanging: reads give up after a minute and count as offline. Uploads (photos, books) get no limit: they can be slow.
+const READ_TIMEOUT = 60_000;
+
 function api(path, init = {}) {
   const s = state.settings;
+  const reading = !init.method || init.method === 'GET';
+  const signal = init.signal || (reading && typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(READ_TIMEOUT) : undefined);
   const url = `https://api.github.com/repos/${encodeURIComponent(s.owner.trim())}/${encodeURIComponent(s.repo.trim())}${path ? '/' + path : ''}`;
   return fetch(url, {
     ...init,
+    signal,
     cache: 'no-store',
     headers: {
       Authorization: `Bearer ${s.token.trim()}`,
@@ -234,7 +241,8 @@ export function syncNow() {
       } while (again);
       return { ok: true };
     } catch (e) {
-      const code = e instanceof SyncError ? e.code : (e instanceof TypeError ? 'network' : 'unknown');
+      const timeout = e && (e.name === 'TimeoutError' || e.name === 'AbortError');
+      const code = e instanceof SyncError ? e.code : (e instanceof TypeError || timeout ? 'network' : 'unknown');
       await saveMeta({ lastError: code });
       return { error: code };
     } finally {

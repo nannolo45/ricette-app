@@ -1,0 +1,16 @@
+{
+  "name": "ricette-app",
+  "private": true,
+  "type": "module",
+  "description": "Ricette as an Android app (Capacitor). The web app itself has no build step: this only packages it.",
+  "scripts": {
+    "www": "node tools/apk/www.mjs",
+    "android:sync": "node tools/apk/www.mjs && cap sync android",
+    "android:apk": "node tools/apk/www.mjs && cap sync android && cd android && ./gradlew assembleRelease"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/cli": "^9.1.1",
+    "@capacitor/core": "^9.1.1"
+  }
+}

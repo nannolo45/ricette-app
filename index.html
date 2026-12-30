@@ -41,5 +41,8 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script type="module" src="js/app.js"></script>
+  <!-- v60: if the app hasn't drawn anything after 10 s (a file missing from the offline copy, an error), say so
+       and offer to try again, instead of an empty page. The first error is shown to help find the cause. -->
+  <script>(function(){var err='';addEventListener('error',function(e){if(!err)err=(e.message||(e.target&&(e.target.src||e.target.href))||'')+''},true);setTimeout(function(){var v=document.getElementById('view');if(!v||v.childElementCount)return;var l=(navigator.language||'it').slice(0,2),m={it:['Ricette non si è avviata.','Riprova'],de:['Ricette ist nicht gestartet.','Nochmal versuchen'],en:["Ricette didn't start.",'Try again']}[l==='de'||l==='en'?l:'it'];v.innerHTML='<div style="padding:32px 20px;text-align:center"><p></p><p class="hint" style="word-break:break-word"></p><button class="btn primary" type="button"></button></div>';v.querySelector('p').textContent=m[0];v.querySelector('.hint').textContent=err;var b=v.querySelector('button');b.textContent=m[1];b.onclick=function(){location.reload()}},10000)})()</script>
 </body>
 </html>

@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.nannolo45.ricette",
+  "appName": "Ricette",
+  "webDir": "www",
+  "android": {
+    "initialViewportFitValueHint": "cover"
+  }
+}
