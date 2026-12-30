@@ -119,7 +119,7 @@ Tippe bei Rezepte auf **+**. Das Blatt hat einen Reiter für jeden Weg und unten
 
 ### Aus einem Link
 
-Füge die Adresse des Rezepts ein und tippe auf *Importieren*. Du kannst einen Link auch aus einer anderen App direkt mit Ricette teilen.
+Füge die Adresse des Rezepts ein und tippe auf *Importieren*. Du kannst einen Link auch aus einer anderen App direkt mit Ricette teilen. Hat die Seite Fotos zu den einzelnen Schritten (zum Beispiel GialloZafferano), kommen sie mit und stehen unter dem jeweiligen Schritt.
 
 ![Link: die Adresse einfügen](guide/de/20-add-link.webp)
 

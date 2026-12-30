@@ -10,6 +10,13 @@ import { toast } from '../ui/dialogs.js';
 let c$ = null;
 export function setupRecipeView(ctx) { c$ = ctx; }
 
+// v61: the photos of one step (`stepPhotos`: one list per step, saved by the importer); tap for the whole picture
+function stepShots(r, k) {
+  const list = r.stepPhotos?.[k] || [];
+  if (!list.length) return '';
+  return `<div class="step-shots">${list.map((p, n) => `<button type="button" class="shot" data-action="view-photo" data-src="${esc(p)}" aria-label="${esc(t('stepPhotoN', k + 1, n + 1))}">${c$.photoTag(p)}</button>`).join('')}</div>`;
+}
+
 export function viewRecipe(id) {
   const r = get('recipes', id);
   if (!r) return `<p class="empty">${esc(t('notFound'))}</p><a class="btn" href="#/recipes">${esc(t('back'))}</a>`;
@@ -70,7 +77,7 @@ export function viewRecipe(id) {
       return `${head}<li><span class="q">${esc(q)}</span><span class="ing-name">${esc(i.name)}${i.note ? ` <small>${esc(i.note)}</small>` : ''}</span>${status(i.name)}</li>`;
     }).join('')}
   </ul>
-  ${(r.steps || []).length ? `<h2>${esc(t('steps'))}</h2><ol class="steps">${r.steps.map((x) => (/^[^.!?:]{3,60}:$/.test(x.trim()) ? `<li class="step-head">${esc(x)}</li>` : `<li>${esc(x)}</li>`)).join('')}</ol>` : ''}
+  ${(r.steps || []).length ? `<h2>${esc(t('steps'))}</h2><ol class="steps">${r.steps.map((x, k) => (/^[^.!?:]{3,60}:$/.test(x.trim()) ? `<li class="step-head">${esc(x)}</li>` : `<li>${esc(x)}${stepShots(r, k)}</li>`)).join('')}</ol>` : ''}
   ${r.notes ? `<h2>${esc(t('notes'))}</h2><p class="notes">${esc(r.notes)}</p>` : ''}
   ${(r.sourcePhotos || []).length ? `<h2>${esc(t(r.source?.type === 'book' ? 'originalPage' : 'originalNote'))}</h2>
     <div class="gallery">${r.sourcePhotos.map((p) => `<button class="shot page" data-action="view-photo" data-src="${esc(p)}">${c$.photoTag(p)}</button>`).join('')}</div>` : ''}

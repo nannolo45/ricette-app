@@ -162,6 +162,9 @@ small { color: var(--muted); }
 .ingredients .q { min-width: 6.5em; flex: none; }
 .steps { padding-left: 1.3em; }
 .steps li { margin-bottom: .8em; padding-left: .3em; }
+/* v61: the photos of a step, side by side under its text */
+.step-shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 8px 0 4px; max-width: 460px; }
+.step-shots .shot { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 10px; }
 .notes { white-space: pre-wrap; }
 
 /* lists */

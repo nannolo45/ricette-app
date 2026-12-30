@@ -119,7 +119,7 @@ Tocca **+** su Ricette. Il foglio ha una scheda per ogni modo, e in fondo *Salva
 
 ### Da un link
 
-Incolla l'indirizzo della ricetta e tocca *Importa*. Puoi anche condividere un link da un'altra app direttamente a Ricette.
+Incolla l'indirizzo della ricetta e tocca *Importa*. Puoi anche condividere un link da un'altra app direttamente a Ricette. Se il sito ha le foto dei singoli passaggi (per esempio GialloZafferano), arrivano anche quelle e compaiono sotto ogni passaggio.
 
 ![Link: incolla l'indirizzo](guide/it/20-add-link.webp)
 
