@@ -103,7 +103,8 @@ export function hydrate(root) {
 
 // Download every photo once, so they're all available offline.
 export async function prefetchAll() {
-  const all = [...live('recipes').flatMap((r) => [...(r.photos || []), ...(r.sourcePhotos || [])]), ...live('folders').map((f) => f.cover).filter(Boolean)];
+  const all = [...live('recipes').flatMap((r) => [...(r.photos || []), ...(r.sourcePhotos || [])]), ...live('folders').map((f) => f.cover).filter(Boolean),
+    ...live('recipes').flatMap((r) => (r.stepPhotos || []).flat())]; // v61: the steps' photos last, there are many
   for (const r of [{ photos: all }]) {
     for (const path of r.photos.filter(isRepoPhoto)) {
       if (urls.has(path)) continue;

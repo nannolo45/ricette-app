@@ -119,7 +119,7 @@ Tap **+** on Recipes. The sheet has a tab for each way in, and *Save in* at the 
 
 ### From a link
 
-Paste the recipe's address and tap *Import*. You can also share a link from another app straight to Ricette.
+Paste the recipe's address and tap *Import*. You can also share a link from another app straight to Ricette. If the site has photos of the single steps (GialloZafferano, for example), they come along and appear under each step.
 
 ![Link: paste the address](guide/en/20-add-link.webp)
 

@@ -123,6 +123,12 @@ your `data/` files, so copying it can't overwrite your recipes. (`ricette-data/.
 delete are listed in the version's entry below. (Older entries say "copy the contents of `app/`": earlier zips had
 an extra `app/` folder.)
 
+- **Step photos from GialloZafferano (v61, Dec 30):** a recipe imported from a link now brings the photos of each
+  step, shown under that step (tap one to enlarge); before, only the dish photo came over. The loose numbers in the
+  text ("noce moscata 1") were references to those photos and are taken out. Other sites work too when they give a
+  photo with each step. Recipes already imported from GialloZafferano get their photos by themselves from the
+  importer, a few at a time; a step you rewrote keeps your text. In the editor the photos move with their step.
+  Data: `stepPhotos` on a recipe, one list of `images/steps/…` paths per step (data repository: `scripts/lib/step-photos.js`).
 - **Imports on the NAS, no more Actions minutes (v59, Dec 4, data repository only):** GitHub's free Actions minutes
   ran out and imports stopped. Now a container on the NAS (UGREEN DH4300 Plus) does what the import workflow did: it
   checks GitHub every minute, runs `scripts/import-recipes.mjs` when something is waiting, and saves the result, so

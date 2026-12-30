@@ -11,6 +11,7 @@ import { originOf } from '../geo.js';
 import { foodOf, food as foodRec, foodName } from '../foods.js';
 import { esc, num, fmtMin } from '../ui/format.js';
 import { askConfirm } from '../ui/dialogs.js';
+import { hydrate } from '../photos.js';
 
 let c$ = null;
 export function setupEditView(ctx) { c$ = ctx; }
@@ -25,12 +26,13 @@ function startEdit(id, r) {
   const isNew = id === 'new';
   const ings = c$.withFoods(c$.ingredientsOf(r).map((i) => ({ ...i })), r.ingredients || []);
   const steps = [...(r.steps || [])];
+  const stepPhotos = steps.map((_, k) => [...(r.stepPhotos?.[k] || [])]); // v61: always as long as `steps`
   c$.ui.edit = {
     route: id, id: isNew ? c$.uid() : id, isNew,
     photos: [...(r.photos || [])], photos0: (r.photos || []).join('|'), busy: false, imageCredit: r.imageCredit || null,
     draft: {}, dirty: false,
     ings, ingMode: ings.length ? 'rows' : 'text', ingText: '',
-    steps, stepMode: steps.length ? 'rows' : 'text', stepText: '',
+    steps, stepPhotos, stepMode: steps.length ? 'rows' : 'text', stepText: '',
     tags: (r.tags || []).filter(Boolean), hidden: [...(r.hiddenTags || [])], tagInput: false,
   };
 }
@@ -278,6 +280,7 @@ function stepBoxHtml() {
   return `<ol class="step-edit" data-sortable="edit-steps">${e.steps.map((s, n) => `<li class="step-card" data-sort-key="${n}">
       <span class="step-num" aria-hidden="true">${n + 1}</span>
       <div class="step-body"><textarea class="step-text" data-step="${n}" rows="${Math.max(2, Math.ceil(s.length / 38))}" aria-label="${esc(t('stepN', n + 1))}">${esc(s)}</textarea>
+        ${(e.stepPhotos[n] || []).length ? `<div class="step-shots">${e.stepPhotos[n].map((p) => `<button type="button" class="shot" data-action="view-photo" data-src="${esc(p)}">${c$.photoTag(p)}</button>`).join('')}</div>` : ''}
         <div class="step-acts">
           ${n > 0 ? `<button type="button" class="chip" data-action="step-up" data-i="${n}">${esc(t('moveUp'))}</button>` : ''}
           <button type="button" class="chip" data-action="step-split" data-i="${n}">${esc(t('splitStep'))}</button>
@@ -288,7 +291,7 @@ function stepBoxHtml() {
 }
 function refreshSteps(focus) {
   const box = document.getElementById('step-box');
-  if (box) box.innerHTML = stepBoxHtml();
+  if (box) { box.innerHTML = stepBoxHtml(); hydrate(box); }
   const head = document.getElementById('step-mode');
   if (head) head.outerHTML = stepModeBtn();
   if (focus != null) document.querySelector(`#step-box [data-step="${focus}"]`)?.focus();
@@ -300,6 +303,34 @@ function stepModeBtn() {
 export function editSteps() {
   const e = E();
   return e.stepMode === 'text' ? lines(e.stepText) : e.steps.map((s) => s.trim()).filter(Boolean);
+}
+/** The photos of editSteps(), one list per step; undefined when there are none. */
+export function editStepPhotos() {
+  const e = E();
+  const list = e.stepMode === 'text' ? photosForText(lines(e.stepText)) : e.stepPhotos.filter((_, k) => (e.steps[k] || '').trim());
+  return list.some((l) => l.length) ? list : undefined;
+}
+// Steps rewritten as text: a step that kept its words keeps its photos; with the same number of steps, a
+// reworded one keeps those of its place.
+function photosForText(next) {
+  const e = E();
+  const used = new Set();
+  const out = next.map((s) => {
+    const k = e.steps.findIndex((x, i) => !used.has(i) && x.trim() === s);
+    if (k >= 0) used.add(k);
+    return k;
+  });
+  return out.map((k, i) => {
+    if (k < 0 && next.length === e.steps.length && !used.has(i)) k = i;
+    return k >= 0 ? e.stepPhotos[k] || [] : [];
+  });
+}
+function stepsFromText() {
+  const e = E();
+  const next = lines(e.stepText);
+  e.stepPhotos = photosForText(next);
+  e.steps = next;
+  e.stepMode = 'rows';
 }
 
 /* ---------- tags ---------- */
@@ -551,13 +582,13 @@ export function editClick(btn) {
       return true;
     case 'ing-text-done': e.ings = parseText(e.ingText, e.ings); e.ingMode = 'rows'; refreshIngs(); return true;
     case 'step-mode':
-      if (e.stepMode === 'text') { e.steps = lines(e.stepText); e.stepMode = 'rows'; } else { e.stepText = e.steps.join('\n'); e.stepMode = 'text'; }
+      if (e.stepMode === 'text') { stepsFromText(); } else { e.stepText = e.steps.join('\n'); e.stepMode = 'text'; }
       refreshSteps();
       return true;
-    case 'step-text-done': e.steps = lines(e.stepText); e.stepMode = 'rows'; refreshSteps(); return true;
-    case 'step-add': e.steps.push(''); markDirty(); refreshSteps(e.steps.length - 1); return true;
-    case 'step-del': e.steps.splice(i, 1); markDirty(); refreshSteps(); return true;
-    case 'step-up': if (i > 0) { [e.steps[i - 1], e.steps[i]] = [e.steps[i], e.steps[i - 1]]; markDirty(); refreshSteps(i - 1); } return true;
+    case 'step-text-done': stepsFromText(); refreshSteps(); return true;
+    case 'step-add': e.steps.push(''); e.stepPhotos.push([]); markDirty(); refreshSteps(e.steps.length - 1); return true;
+    case 'step-del': e.steps.splice(i, 1); e.stepPhotos.splice(i, 1); markDirty(); refreshSteps(); return true;
+    case 'step-up': if (i > 0) { [e.steps[i - 1], e.steps[i]] = [e.steps[i], e.steps[i - 1]]; [e.stepPhotos[i - 1], e.stepPhotos[i]] = [e.stepPhotos[i], e.stepPhotos[i - 1]]; markDirty(); refreshSteps(i - 1); } return true;
     case 'step-split': {
       const ta = document.querySelector(`#step-box [data-step="${i}"]`);
       const s = e.steps[i] || '';
@@ -566,6 +597,7 @@ export function editClick(btn) {
       const a = s.slice(0, at).trim(); const b = s.slice(at).trim();
       if (!a || !b) return true;
       e.steps.splice(i, 1, a, b);
+      e.stepPhotos.splice(i + 1, 0, []); // the photos stay with the first half
       markDirty(); refreshSteps(i + 1);
       return true;
     }
@@ -592,7 +624,9 @@ export function editSorted(kind, group, keys) {
     markDirty(); refreshIngs();
   } else if (kind === 'edit-steps') {
     const old = [...e.steps];
+    const oldPhotos = [...e.stepPhotos];
     e.steps = keys.map((k) => old[+k]);
+    e.stepPhotos = keys.map((k) => oldPhotos[+k] || []);
     markDirty(); refreshSteps();
   }
 }
