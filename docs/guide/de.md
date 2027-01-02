@@ -13,7 +13,7 @@ Alles, was du brauchst, um Ricette einzurichten und jeden Tag zu nutzen: deine R
 
 Ricette sammelt deine Rezepte und verbindet sie mit dem, was du zu Hause hast. Du holst sie aus einem Link, einem Foto oder einem ganzen Kochbuch, oder schreibst sie selbst, und teilst sie in **Favoriten**, die du immer wieder kochst, und **Ausprobieren**. Daneben liegen die **Einkaufsliste** und der **Vorrat**: Jedes Rezept weiß, was dir fehlt, und ein Tippen setzt es auf die Liste.
 
-Die App läuft im Browser, auf dem Handy oder am Computer, und lässt sich wie eine normale App installieren. Deine Daten bleiben deine: Sie liegen auf deinen Geräten und in einem privaten Bereich auf GitHub, den nur du siehst. Es gibt kein Konto bei uns und nichts zu bezahlen.
+Die App läuft im Browser, auf dem Handy oder am Computer, und lässt sich wie eine normale App installieren. Deine Daten bleiben deine: Sie liegen auf deinen Geräten und in einem privaten Bereich, den nur du siehst, auf GitHub oder auf [deinem eigenen Server](#6-optional-dein-eigener-server). Es gibt kein Konto bei uns und nichts zu bezahlen.
 
 Was sie nicht ist: keine Rezept-Website, und sie schlägt dir keine Gerichte vor, die du nicht selbst gewählt hast. Die Mahlzeiten der Woche plant sie auch nicht: Das macht die App Everyday, mit deinen Rezepten aus Ricette (siehe [Mit Everyday](#mit-everyday)).
 
@@ -33,7 +33,7 @@ Hier werden deine Daten gespeichert, und so bleiben Handy und Computer auf dem g
 
 1. Lege auf GitHub ein leeres, privates Repository an, zum Beispiel `ricette-data`. Ein Repository ist einfach ein Ordner auf GitHub.
 2. Erstelle ein Zugriffstoken (GitHub → Settings → Developer settings → Fine-grained tokens), das die *Contents* dieses Repositorys lesen und schreiben darf. Ein Token ist wie ein Passwort für Apps.
-3. Gib unter Einstellungen → *GitHub-Verbindung* deinen *GitHub-Benutzer*, das *Repository* und das *Zugriffstoken* ein und tippe auf *Speichern und prüfen*.
+3. Gib unter Einstellungen → *Verbindung* deinen *GitHub-Benutzer*, das *Repository* und das *Zugriffstoken* ein und tippe auf *Speichern und prüfen*.
 
 ![Benutzer, Repository und Token](guide/de/01-sync-form.webp)
 
@@ -57,7 +57,18 @@ Unter Einstellungen → *Rezepte* → *Personen* wählst du, für wie viele Pers
 
 ### 5. Eine zweite Person
 
-Jede Person hat ihr eigenes Repository und Token. Öffne auf ihrem Handy dieselbe Adresse und verbinde ihr Repository. Waren auf dem Gerät die Daten von jemand anderem, fragt die App, ob sie leer starten soll: Wähle das. *Dieses Gerät leeren* unter *GitHub-Verbindung* macht das jederzeit.
+Jede Person hat ihr eigenes Repository und Token. Öffne auf ihrem Handy dieselbe Adresse und verbinde ihr Repository. Waren auf dem Gerät die Daten von jemand anderem, fragt die App, ob sie leer starten soll: Wähle das. *Dieses Gerät leeren* unter *Verbindung* macht das jederzeit.
+
+### 6. Optional: dein eigener Server
+
+Hast du ein NAS mit dem Server von Everyday, kann auch Ricette seine Daten dort statt auf GitHub ablegen. Änderungen sind in wenigen Sekunden auf deinen anderen Geräten, und ohne Internet geht es weiter wie bisher.
+
+1. Erstelle auf dem Server einen Schlüssel für Ricette. Es ist ein anderer als der von Everyday.
+2. Synchronisiere jedes Gerät mit Ricette noch einmal mit GitHub und stoppe den Importer auf dem NAS, falls du einen hast.
+3. Gib unter Einstellungen → *Verbindung* bei *Dein eigener Server* die *Adresse* (sie beginnt mit https) und den *Zugangsschlüssel* ein und tippe auf *Meine Daten hierher umziehen*. Lass die App offen, bis es fertig ist: Beim ersten Mal kopiert sie auch die Fotos. Nach einer Unterbrechung geht es dort weiter.
+4. Mach das am selben Tag auf jedem Gerät: Eines, das auf GitHub bleibt, sieht die Änderungen der anderen nicht mehr.
+
+Das Repository auf GitHub bleibt, wie es war, als Kopie von diesem Tag. Ab dann ist die Sicherung des NAS deine Sicherung. *Nicht mehr verwenden* bringt das Gerät zurück zu GitHub, mit allem, was inzwischen dazukam.
 
 ## Die drei Reiter
 
@@ -133,7 +144,7 @@ Für ein Rezept aus einem Buch oder einer Notiz. Tippe auf *Fotos aufnehmen oder
 
 ![Aus einem Foto: zuerst die Zutaten](guide/de/21-add-photo.webp)
 
-Am Ende fasst *Alles in Ordnung?* die Fotos zusammen: *Neu* ändert eine Gruppe, *Rezept importieren* schickt es ab. Hast du den Text schon (Live Text, Google Lens), füge ihn im ersten Schritt unter *Oder Text einfügen* ein. Der Text wird auf deinem GitHub gelesen, nicht von einem fremden Dienst.
+Am Ende fasst *Alles in Ordnung?* die Fotos zusammen: *Neu* ändert eine Gruppe, *Rezept importieren* schickt es ab. Hast du den Text schon (Live Text, Google Lens), füge ihn im ersten Schritt unter *Oder Text einfügen* ein. Der Text wird auf deinem NAS oder deinem GitHub gelesen, nicht von einem fremden Dienst.
 
 ### Ein ganzes Kochbuch
 
@@ -269,17 +280,18 @@ Was auf einem anderen Handy oder in Everyday beim Kochen ausgeht, erscheint oben
 
 ### Kassenbons
 
-Unter ⋯ → *Kassenbon lesen* fotografierst du den Bon gerade und gut beleuchtet. Er wird auf deinem GitHub gelesen und danach gelöscht; ist er fertig, erscheint er im Vorrat, und du räumst ihn ein wie den Wagen.
+Unter ⋯ → *Kassenbon lesen* fotografierst du den Bon gerade und gut beleuchtet. Er wird auf deinem NAS oder deinem GitHub gelesen und danach gelöscht; ist er fertig, erscheint er im Vorrat, und du räumst ihn ein wie den Wagen.
 
 ![Ein gelesener Kassenbon](guide/de/47-receipt.webp)
 
 ## Mit Everyday
 
-Everyday ist die App, mit der du deine Tage planst. Die beiden teilen Einkaufsliste, Läden und Vorrat, sobald du in Everyday das Repository von Ricette einträgst.
+Everyday ist die App, mit der du deine Tage planst. Die beiden teilen Einkaufsliste, Läden und Vorrat, sobald du Ricette in Everyday verbindest: mit seinem Repository oder mit deinem Server und dem Schlüssel von Ricette.
 
 - **Es gibt eine einzige Einkaufsliste.** Was du in Everyday hinzufügst, steht auch hier, und umgekehrt.
 - **Mahlzeiten.** In Everyday wählst du ein Rezept für eine Mahlzeit, zuerst aus den Favoriten. Ist die Mahlzeit erledigt, zählt das Rezept einmal mehr (*4× gekocht*).
 - **Einräumen.** Auch in Everyday kommt der eingeräumte Einkauf in den Vorrat, mit den Läden des Eintrags, auch Putzmittel und Pflegeprodukte: sie landen im *Haushalt*, und Babysachen, die zu *Baby & Kind* kommen. Den Ort zu Hause wählst du in Ricette; bis dahin gilt die Schätzung.
+- **Auf dem Handy.** Hast du beide als Android-App, liest Everyday Rezepte, Liste und Vorrat direkt aus Ricette, auch ohne Internet. Änderungen laufen immer über den Server.
 - **Einkäufe.** Everyday entscheidet, wann eingekauft wird; Ricette zeigt es auf der Liste als [nächsten Einkauf](#der-nachste-einkauf).
 
 Wer was entscheidet: Ricette entscheidet über Rezepte, Liste und Vorrat; Everyday entscheidet, wann gekocht und wann eingekauft wird.
@@ -310,14 +322,14 @@ Auf einem breiten Bildschirm nutzt Ricette drei Spalten. Links die Filter, immer
 
 ## Tipps und häufige Probleme
 
-**Die Synchronisierung startet nicht.** Prüfe unter Einstellungen → *GitHub-Verbindung*, ob das Token die *Contents* des Repositorys schreiben darf und nicht abgelaufen ist. Mit *Verbindung ändern* fügst du ein neues ein.
+**Die Synchronisierung startet nicht.** Prüfe unter Einstellungen → *Verbindung*, ob das Token die *Contents* des Repositorys schreiben darf und nicht abgelaufen ist. Mit *Verbindung ändern* fügst du ein neues ein. Nutzt du deinen eigenen Server, zeigt dieselbe Seite, ob er antwortet und wie viele Änderungen warten: Sie gehen nicht verloren und werden gesendet, sobald er wieder da ist.
 
-**Ein Import bleibt in der Warteschlange.** Importe laufen auf deinem GitHub: Sie brauchen die Verbindung und ein, zwei Minuten. Lässt sich eine Seite nicht lesen, steht das oben unter *Ausprobieren*: Versuch es mit einem Foto des Rezepts.
+**Ein Import bleibt in der Warteschlange.** Importe laufen auf deinem NAS, das dafür an sein muss, oder auf deinem GitHub: Sie brauchen die Verbindung und ein, zwei Minuten. Lässt sich eine Seite nicht lesen, steht das oben unter *Ausprobieren*: Versuch es mit einem Foto des Rezepts.
 
 **Eine Zutat landet in der falschen Abteilung.** Tippe auf den Eintrag, dann auf *Korrigieren*, und wähle das richtige Lebensmittel: Das gilt ab dann überall.
 
 **Ich habe aus Versehen etwas gelöscht.** Tippe gleich danach unten in der Meldung auf *Rückgängig*.
 
-**Ich möchte eine Kopie meiner Daten.** Einstellungen → *Sicherung* → *Kopie der Daten herunterladen*. Dein Repository auf GitHub enthält ohnehin dieselben Daten.
+**Ich möchte eine Kopie meiner Daten.** Einstellungen → *Sicherung* → *Kopie der Daten herunterladen*. Dein Repository auf GitHub oder dein Server enthält ohnehin dieselben Daten.
 
 **Das Handy erinnert nicht an Ablaufdaten.** Mitteilungen musst du auf jedem Gerät einschalten, unter *Vorrat und Erinnerungen*. Auf dem iPhone funktionieren sie nur in der App auf dem Home-Bildschirm.

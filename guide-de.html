@@ -30,11 +30,11 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <p><strong>Du liest die Anleitung für den Computer.</strong> Die Bilder zeigen die App auf einem breiten Bildschirm: links die Filter, in der Mitte der Reiter, rechts ein Bereich (siehe <a href="#am-computer">Am Computer</a>). Wo die Anleitung <em>tippe</em> sagt, ist es am Computer ein Klick. Oben zeigt <strong>📱 Handy</strong> die Anleitung fürs Handy (die Wahl bleibt). Klick auf ein Bild, um es zu vergrößern.</p>
 </div>
 <div class="phone-only">
-<p><em>Das ist die Anleitung fürs Handy. Oben zeigt </em><em>💻 Computer</em><em> die für den Computer.</em></p>
+<p><em>Das ist die Anleitung fürs Handy. Oben zeigt <strong>💻 Computer</strong> die für den Computer.</em></p>
 </div>
 <h2 id="was-ricette-ist">Was Ricette ist</h2>
 <p>Ricette sammelt deine Rezepte und verbindet sie mit dem, was du zu Hause hast. Du holst sie aus einem Link, einem Foto oder einem ganzen Kochbuch, oder schreibst sie selbst, und teilst sie in <strong>Favoriten</strong>, die du immer wieder kochst, und <strong>Ausprobieren</strong>. Daneben liegen die <strong>Einkaufsliste</strong> und der <strong>Vorrat</strong>: Jedes Rezept weiß, was dir fehlt, und ein Tippen setzt es auf die Liste.</p>
-<p>Die App läuft im Browser, auf dem Handy oder am Computer, und lässt sich wie eine normale App installieren. Deine Daten bleiben deine: Sie liegen auf deinen Geräten und in einem privaten Bereich auf GitHub, den nur du siehst. Es gibt kein Konto bei uns und nichts zu bezahlen.</p>
+<p>Die App läuft im Browser, auf dem Handy oder am Computer, und lässt sich wie eine normale App installieren. Deine Daten bleiben deine: Sie liegen auf deinen Geräten und in einem privaten Bereich, den nur du siehst, auf GitHub oder auf <a href="#6-optional-dein-eigener-server">deinem eigenen Server</a>. Es gibt kein Konto bei uns und nichts zu bezahlen.</p>
 <p>Was sie nicht ist: keine Rezept-Website, und sie schlägt dir keine Gerichte vor, die du nicht selbst gewählt hast. Die Mahlzeiten der Woche plant sie auch nicht: Das macht die App Everyday, mit deinen Rezepten aus Ricette (siehe <a href="#mit-everyday">Mit Everyday</a>).</p>
 <h2 id="einrichtung">Einrichtung</h2>
 <p>Du brauchst zehn Minuten und ein (kostenloses) GitHub-Konto. Alles passiert in den Einstellungen: Tippe oben rechts auf das Zahnrad. Die Einstellungen sind eine kurze Liste, jeder Eintrag öffnet eine eigene Seite; wo eine Seite mehrere Dinge betrifft (wie <em>Rezepte</em>), ist sie selbst eine Liste. Die Karte oben zeigt, ob deine Daten synchron sind, mit <em>Jetzt synchronisieren</em>.</p>
@@ -46,7 +46,7 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <ol>
 <li>Lege auf GitHub ein leeres, privates Repository an, zum Beispiel <code>ricette-data</code>. Ein Repository ist einfach ein Ordner auf GitHub.</li>
 <li>Erstelle ein Zugriffstoken (GitHub → Settings → Developer settings → Fine-grained tokens), das die <em>Contents</em> dieses Repositorys lesen und schreiben darf. Ein Token ist wie ein Passwort für Apps.</li>
-<li>Gib unter Einstellungen → <em>GitHub-Verbindung</em> deinen <em>GitHub-Benutzer</em>, das <em>Repository</em> und das <em>Zugriffstoken</em> ein und tippe auf <em>Speichern und prüfen</em>.</li>
+<li>Gib unter Einstellungen → <em>Verbindung</em> deinen <em>GitHub-Benutzer</em>, das <em>Repository</em> und das <em>Zugriffstoken</em> ein und tippe auf <em>Speichern und prüfen</em>.</li>
 </ol>
 <p><img class="ph" loading="lazy" alt="Benutzer, Repository und Token" src="guide/de/01-sync-form.webp" /><img class="dk" loading="lazy" alt="Benutzer, Repository und Token" src="guide/de/desk/01-sync-form.webp" /></p>
 <p>Wenn es klappt, steht auf der Seite <strong>Verbunden mit</strong>, und die Anzeige oben wird grün. Das Token bleibt nur auf diesem Gerät: Wiederhole den Schritt auf jedem Handy und Computer, den du nutzt.</p>
@@ -59,7 +59,16 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <p><img class="ph" loading="lazy" alt="Sprache und Aussehen" src="guide/de/05-settings-look.webp" /><img class="dk" loading="lazy" alt="Sprache und Aussehen" src="guide/de/desk/05-settings-look.webp" /></p>
 <p><img class="ph" loading="lazy" alt="Personen für alle Rezepte" src="guide/de/06-settings-people.webp" /><img class="dk" loading="lazy" alt="Personen für alle Rezepte" src="guide/de/desk/06-settings-people.webp" /></p>
 <h3 id="5-eine-zweite-person">5. Eine zweite Person</h3>
-<p>Jede Person hat ihr eigenes Repository und Token. Öffne auf ihrem Handy dieselbe Adresse und verbinde ihr Repository. Waren auf dem Gerät die Daten von jemand anderem, fragt die App, ob sie leer starten soll: Wähle das. <em>Dieses Gerät leeren</em> unter <em>GitHub-Verbindung</em> macht das jederzeit.</p>
+<p>Jede Person hat ihr eigenes Repository und Token. Öffne auf ihrem Handy dieselbe Adresse und verbinde ihr Repository. Waren auf dem Gerät die Daten von jemand anderem, fragt die App, ob sie leer starten soll: Wähle das. <em>Dieses Gerät leeren</em> unter <em>Verbindung</em> macht das jederzeit.</p>
+<h3 id="6-optional-dein-eigener-server">6. Optional: dein eigener Server</h3>
+<p>Hast du ein NAS mit dem Server von Everyday, kann auch Ricette seine Daten dort statt auf GitHub ablegen. Änderungen sind in wenigen Sekunden auf deinen anderen Geräten, und ohne Internet geht es weiter wie bisher.</p>
+<ol>
+<li>Erstelle auf dem Server einen Schlüssel für Ricette. Es ist ein anderer als der von Everyday.</li>
+<li>Synchronisiere jedes Gerät mit Ricette noch einmal mit GitHub und stoppe den Importer auf dem NAS, falls du einen hast.</li>
+<li>Gib unter Einstellungen → <em>Verbindung</em> bei <em>Dein eigener Server</em> die <em>Adresse</em> (sie beginnt mit https) und den <em>Zugangsschlüssel</em> ein und tippe auf <em>Meine Daten hierher umziehen</em>. Lass die App offen, bis es fertig ist: Beim ersten Mal kopiert sie auch die Fotos. Nach einer Unterbrechung geht es dort weiter.</li>
+<li>Mach das am selben Tag auf jedem Gerät: Eines, das auf GitHub bleibt, sieht die Änderungen der anderen nicht mehr.</li>
+</ol>
+<p>Das Repository auf GitHub bleibt, wie es war, als Kopie von diesem Tag. Ab dann ist die Sicherung des NAS deine Sicherung. <em>Nicht mehr verwenden</em> bringt das Gerät zurück zu GitHub, mit allem, was inzwischen dazukam.</p>
 <h2 id="die-drei-reiter">Die drei Reiter</h2>
 <table>
 <thead>
@@ -125,7 +134,7 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <li><strong>Das Gericht:</strong> optional. Es wird das Titelbild und nicht gelesen; mit <em>Überspringen</em> suche ich eins.</li>
 </ol>
 <p><img class="ph" loading="lazy" alt="Aus einem Foto: zuerst die Zutaten" src="guide/de/21-add-photo.webp" /><img class="dk" loading="lazy" alt="Aus einem Foto: zuerst die Zutaten" src="guide/de/desk/21-add-photo.webp" /></p>
-<p>Am Ende fasst <em>Alles in Ordnung?</em> die Fotos zusammen: <em>Neu</em> ändert eine Gruppe, <em>Rezept importieren</em> schickt es ab. Hast du den Text schon (Live Text, Google Lens), füge ihn im ersten Schritt unter <em>Oder Text einfügen</em> ein. Der Text wird auf deinem GitHub gelesen, nicht von einem fremden Dienst.</p>
+<p>Am Ende fasst <em>Alles in Ordnung?</em> die Fotos zusammen: <em>Neu</em> ändert eine Gruppe, <em>Rezept importieren</em> schickt es ab. Hast du den Text schon (Live Text, Google Lens), füge ihn im ersten Schritt unter <em>Oder Text einfügen</em> ein. Der Text wird auf deinem NAS oder deinem GitHub gelesen, nicht von einem fremden Dienst.</p>
 <h3 id="ein-ganzes-kochbuch">Ein ganzes Kochbuch</h3>
 <p><em>Buch</em> importiert ein ganzes Kochbuch, als PDF oder EPUB. Jedes Rezept darin wird ein eigenes Rezept, mit der Seitenzahl und, wenn vorhanden, seinem Bild. Ein Buch mit einigen hundert Seiten kann eine Stunde dauern.</p>
 <p><img class="ph" loading="lazy" alt="Buch: ein ganzes PDF oder EPUB" src="guide/de/22-add-book.webp" /><img class="dk" loading="lazy" alt="Buch: ein ganzes PDF oder EPUB" src="guide/de/desk/22-add-book.webp" /></p>
@@ -226,14 +235,15 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <p><strong>Filter</strong> wählt die Ansicht (Abteilungen, Haltbarkeit, Bestand, A–Z) und die Filter <em>Läuft bald ab</em>, <em>Abgelaufen</em>, <em>Wird knapp</em> und <em>Leer</em>, auch zusammen. <em>Rezepte mit dem, was da ist</em> öffnet Rezepte mit eingeschaltetem <em>Mit dem Vorrat</em>.</p>
 <p><img class="ph" loading="lazy" alt="Nur was bald abläuft" src="guide/de/44-pantry-filters.webp" /><img class="dk" loading="lazy" alt="Nur was bald abläuft" src="guide/de/desk/44-pantry-filters.webp" /></p>
 <h3 id="kassenbons">Kassenbons</h3>
-<p>Unter ⋯ → <em>Kassenbon lesen</em> fotografierst du den Bon gerade und gut beleuchtet. Er wird auf deinem GitHub gelesen und danach gelöscht; ist er fertig, erscheint er im Vorrat, und du räumst ihn ein wie den Wagen.</p>
+<p>Unter ⋯ → <em>Kassenbon lesen</em> fotografierst du den Bon gerade und gut beleuchtet. Er wird auf deinem NAS oder deinem GitHub gelesen und danach gelöscht; ist er fertig, erscheint er im Vorrat, und du räumst ihn ein wie den Wagen.</p>
 <p><img class="ph" loading="lazy" alt="Ein gelesener Kassenbon" src="guide/de/47-receipt.webp" /><img class="dk" loading="lazy" alt="Ein gelesener Kassenbon" src="guide/de/desk/47-receipt.webp" /></p>
 <h2 id="mit-everyday">Mit Everyday</h2>
-<p>Everyday ist die App, mit der du deine Tage planst. Die beiden teilen Einkaufsliste, Läden und Vorrat, sobald du in Everyday das Repository von Ricette einträgst.</p>
+<p>Everyday ist die App, mit der du deine Tage planst. Die beiden teilen Einkaufsliste, Läden und Vorrat, sobald du Ricette in Everyday verbindest: mit seinem Repository oder mit deinem Server und dem Schlüssel von Ricette.</p>
 <ul>
 <li><strong>Es gibt eine einzige Einkaufsliste.</strong> Was du in Everyday hinzufügst, steht auch hier, und umgekehrt.</li>
 <li><strong>Mahlzeiten.</strong> In Everyday wählst du ein Rezept für eine Mahlzeit, zuerst aus den Favoriten. Ist die Mahlzeit erledigt, zählt das Rezept einmal mehr (<em>4× gekocht</em>).</li>
 <li><strong>Einräumen.</strong> Auch in Everyday kommt der eingeräumte Einkauf in den Vorrat, mit den Läden des Eintrags, auch Putzmittel und Pflegeprodukte: sie landen im <em>Haushalt</em>, und Babysachen, die zu <em>Baby &amp; Kind</em> kommen. Den Ort zu Hause wählst du in Ricette; bis dahin gilt die Schätzung.</li>
+<li><strong>Auf dem Handy.</strong> Hast du beide als Android-App, liest Everyday Rezepte, Liste und Vorrat direkt aus Ricette, auch ohne Internet. Änderungen laufen immer über den Server.</li>
 <li><strong>Einkäufe.</strong> Everyday entscheidet, wann eingekauft wird; Ricette zeigt es auf der Liste als <a href="#der-nachste-einkauf">nächsten Einkauf</a>.</li>
 </ul>
 <p>Wer was entscheidet: Ricette entscheidet über Rezepte, Liste und Vorrat; Everyday entscheidet, wann gekocht und wann eingekauft wird.</p>
@@ -253,11 +263,11 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <p><img loading="lazy" class="wide" alt="Einkauf am Computer" src="guide/de/61-wide-list.webp" /></p>
 <p><img loading="lazy" class="wide" alt="Vorrat am Computer" src="guide/de/62-wide-pantry.webp" /></p>
 <h2 id="tipps-und-haufige-probleme">Tipps und häufige Probleme</h2>
-<p><strong>Die Synchronisierung startet nicht.</strong> Prüfe unter Einstellungen → <em>GitHub-Verbindung</em>, ob das Token die <em>Contents</em> des Repositorys schreiben darf und nicht abgelaufen ist. Mit <em>Verbindung ändern</em> fügst du ein neues ein.</p>
-<p><strong>Ein Import bleibt in der Warteschlange.</strong> Importe laufen auf deinem GitHub: Sie brauchen die Verbindung und ein, zwei Minuten. Lässt sich eine Seite nicht lesen, steht das oben unter <em>Ausprobieren</em>: Versuch es mit einem Foto des Rezepts.</p>
+<p><strong>Die Synchronisierung startet nicht.</strong> Prüfe unter Einstellungen → <em>Verbindung</em>, ob das Token die <em>Contents</em> des Repositorys schreiben darf und nicht abgelaufen ist. Mit <em>Verbindung ändern</em> fügst du ein neues ein. Nutzt du deinen eigenen Server, zeigt dieselbe Seite, ob er antwortet und wie viele Änderungen warten: Sie gehen nicht verloren und werden gesendet, sobald er wieder da ist.</p>
+<p><strong>Ein Import bleibt in der Warteschlange.</strong> Importe laufen auf deinem NAS, das dafür an sein muss, oder auf deinem GitHub: Sie brauchen die Verbindung und ein, zwei Minuten. Lässt sich eine Seite nicht lesen, steht das oben unter <em>Ausprobieren</em>: Versuch es mit einem Foto des Rezepts.</p>
 <p><strong>Eine Zutat landet in der falschen Abteilung.</strong> Tippe auf den Eintrag, dann auf <em>Korrigieren</em>, und wähle das richtige Lebensmittel: Das gilt ab dann überall.</p>
 <p><strong>Ich habe aus Versehen etwas gelöscht.</strong> Tippe gleich danach unten in der Meldung auf <em>Rückgängig</em>.</p>
-<p><strong>Ich möchte eine Kopie meiner Daten.</strong> Einstellungen → <em>Sicherung</em> → <em>Kopie der Daten herunterladen</em>. Dein Repository auf GitHub enthält ohnehin dieselben Daten.</p>
+<p><strong>Ich möchte eine Kopie meiner Daten.</strong> Einstellungen → <em>Sicherung</em> → <em>Kopie der Daten herunterladen</em>. Dein Repository auf GitHub oder dein Server enthält ohnehin dieselben Daten.</p>
 <p><strong>Das Handy erinnert nicht an Ablaufdaten.</strong> Mitteilungen musst du auf jedem Gerät einschalten, unter <em>Vorrat und Erinnerungen</em>. Auf dem iPhone funktionieren sie nur in der App auf dem Home-Bildschirm.</p></main><script>
 document.addEventListener('click',function(e){var z=document.querySelector('.zoom');if(z){z.remove();return;}var i=e.target.closest('main img');if(!i)return;var d=document.createElement('div');d.className='zoom';var b=document.createElement('img');b.src=i.currentSrc||i.src;b.alt=i.alt;d.appendChild(b);document.body.appendChild(d);});
 function setMode(m,keep){document.documentElement.classList.toggle('desk',m==='desk');var s=document.getElementById('mode');if(s)s.value=m;if(keep){try{localStorage.setItem('guideMode',m)}catch(e){}}}

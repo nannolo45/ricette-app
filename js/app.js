@@ -1,14 +1,17 @@
 import {
-  state, load, live, get, upsert, remove, uid, onChange, saveSettings, COLLECTIONS, replaceCollection, saveMeta, kvKeys, kvDel,
+  state, load, live, get, upsert, remove, uid, onChange, saveSettings, COLLECTIONS, CONTRACT, emptyCollections, pendingCount, serverOn, saveMeta, kvKeys, kvDel,
 } from './store.js';
-import { syncNow, isConfigured, isSyncing, testConnection, clearFileCache, CONTRACT } from './sync.js';
+import { syncNow, isConfigured, isSyncing, testConnection, clearFileCache, githubConfigured, pauseSync, resumeSync } from './sync.js';
+import { refreshLive, serverName, startLive } from './server.js';
+import { connectServer, leaveServer } from './connection.js';
+import { startNeighbours } from './neighbours.js';
 import { askConfirm, toast } from './ui/dialogs.js';
 import { emptyState } from './ui/empty.js';
 import { esc, round, num, qtyText, fmtMin, kcalText, protText } from './ui/format.js';
 import { setupRecipeView, viewRecipe, openRecipeMenu, openStageMenu } from './views/recipe.js';
 import { setupEditView, viewEdit, afterEditRender, editClick, editInput, editKeydown, editFocusOut, editSorted, editIngredients, editIngText, editSteps, editStepPhotos, editTags, editMarkClean, editIsDirty, confirmLeaveEdit } from './views/edit.js';
 
-const APP_VERSION = 'v61';
+const APP_VERSION = 'v62';
 // v60: running as the Android app (Capacitor): the files are inside the APK, so no service worker; updates are new APKs.
 const NATIVE = Boolean(window.Capacitor?.isNativePlatform?.());
 // where the APKs are published (GitHub Releases of the public app repository)
@@ -542,7 +545,7 @@ let syncTimer = null;
 function changed() {
   render();
   clearTimeout(syncTimer);
-  syncTimer = setTimeout(runSync, 1500);
+  syncTimer = setTimeout(runSync, serverOn() ? 400 : 1500);
 }
 
 // v60: changes made offline wait on the device and go up on their own: right away when the connection comes back
@@ -553,13 +556,14 @@ async function runSync() {
   if (!isConfigured()) { updateSyncBadge(); return; }
   updateSyncBadge(true);
   const res = await syncNow();
-  postSync();
+  // (v62) until the data has arrived once, nothing is written by the app itself: it could take the place of the real one
+  if (!res?.skipped && state.meta.lastSync) postSync();
   updateSyncBadge();
   clearTimeout(syncTimer);
   if (res?.ok) {
     syncRetry = 0;
     if (state.meta.dirty) syncTimer = setTimeout(runSync, 1500);
-  } else if (state.meta.dirty && (res?.offline || res?.error === 'network')) {
+  } else if (state.meta.dirty && (res?.offline || ['network', 'srv'].includes(res?.error))) {
     syncRetry = Math.min(syncRetry + 1, 5);
     syncTimer = setTimeout(runSync, 15_000 * 2 ** (syncRetry - 1));
   }
@@ -2339,10 +2343,14 @@ function viewPantry() {
 // Connected = a token that worked. The token itself is never put back on screen.
 function isConnected() {
   const s = state.settings;
+  if (serverOn()) return true;
   if (!isConfigured()) return false;
   if (['auth', 'forbidden', 'notfound'].includes(state.meta.lastError)) return false;
   return s.verified === true || Boolean(state.meta.lastSync);
 }
+
+// Where the data is kept, for showing it.
+const homeName = () => (serverOn() ? serverName() : `${state.settings.owner}/${state.settings.repo}`);
 
 function maskToken(tk) {
   const v = String(tk || '');
@@ -2395,7 +2403,7 @@ function subSummary(page, sub) {
 function settingsSummary(page) {
   const s = state.settings;
   switch (page) {
-    case 'sync': return isConnected() ? `${s.owner}/${s.repo}` : t('st_local');
+    case 'sync': return isConnected() ? homeName() : t('st_local');
     case 'list': return `${t(`listMode_${listMode()}`)} · ${t('nShops', shopsSorted().length)}`;
     case 'pantry': return `${t(pushOn() ? 'notifyOnShort' : 'notifyOffShort')} · ${t('remindDaysShort', remindDefault())}`;
     case 'recipes': return t('recipesSettingsSummary');
@@ -2460,7 +2468,7 @@ function settingsIndex() {
   <h1>${esc(t('tabSettings'))}</h1>
   <div class="set-sync">
     <span class="set-dot ${st}" aria-hidden="true"></span>
-    <span class="set-sync-text"><strong>${esc(t(`st_${st}`))}</strong><small>${isConnected() ? `${esc(state.settings.owner)}/${esc(state.settings.repo)} · ${esc(last)}` : esc(t('setSyncHint'))}</small></span>
+    <span class="set-sync-text"><strong>${esc(t(`st_${st}`))}</strong><small>${isConnected() ? `${esc(homeName())} · ${esc(last)}` : esc(t('setSyncHint'))}</small></span>
     ${isConnected() ? `<button type="button" class="btn small" data-action="sync-now">${esc(t('syncShort'))}</button>` : `<a class="btn small primary" href="#/settings/sync">${esc(t('connect'))}</a>`}
   </div>
   <nav class="set-list" aria-label="${esc(t('tabSettings'))}">${SETTINGS_PAGES.map((p) => `
@@ -2510,10 +2518,70 @@ function lookSettings() {
 // v49: the user guide is a standalone page per language (docs/guide → app/guide-<lang>.html), opened in this tab
 function guideHref() { return `guide-${['it', 'en', 'de'].includes(getLang()) ? getLang() : 'en'}.html`; }
 
+// (v62) Your own server: the same one as Everyday's, with a key for Ricette's data. Once it is on, GitHub isn't used.
+function serverSettings() {
+  const s = state.settings; const on = serverOn(); const m = ui.srvMsg;
+  const last = state.meta.lastSync ? new Date(state.meta.lastSync).toLocaleString(getLang()) : t('never');
+  const msg = m ? `<p class="conn ${m[0].startsWith('err_') || m[0] === 'contractNewer' ? 'bad' : 'good'}" role="status">${esc(t(...m))}</p>` : '';
+  const problem = on && state.meta.lastError && state.meta.lastError !== 'network' ? `<p class="conn bad">${esc(t(`err_${state.meta.lastError}`))}</p>` : '';
+  const moving = !on && githubConfigured();
+  if (on && !ui.srvEdit) {
+    return `
+  <div class="gh-card">
+    <p class="conn good">✓ ${esc(t('connectedTo'))} <strong>${esc(serverName())}</strong></p>
+    ${problem}${msg}
+    <div class="button-row">
+      <button type="button" class="btn" data-action="sync-now">${esc(t('syncNow'))}</button>
+      <button type="button" class="btn ghost" data-action="srv-edit">${esc(t('editConnection'))}</button>
+      <button type="button" class="btn small ghost" data-action="wipe-local">${esc(t('wipeLocal'))}</button>
+      <button type="button" class="btn ghost danger" data-action="srv-off" ${ui.srvBusy ? 'disabled' : ''}>${esc(t('srvOff'))}</button>
+    </div>
+    <p class="hint">${esc(t('lastSync'))}: ${esc(last)}${pendingCount() ? ` · ${esc(t('srvWaiting', pendingCount()))}` : ''}</p>
+  </div>`;
+  }
+  return `
+  <form class="form" id="srv-form">
+    <label>${esc(t('srvUrl'))}<input name="url" type="text" inputmode="url" value="${esc(ui.srvDraft?.url || s.serverUrl)}" placeholder="https://everyday.example.ts.net" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+    <label>${esc(t('srvKey'))}<input name="key" type="password" value="${esc(ui.srvDraft?.key || '')}" placeholder="${esc(on ? maskToken(s.serverKey) : '')}" autocomplete="off" spellcheck="false">
+      <small>${esc(t('srvKeyHint'))}</small></label>
+    ${msg}
+    <div class="button-row">
+      <button class="btn primary" ${ui.srvBusy ? 'disabled' : ''}>${esc(t(moving ? 'srvMove' : 'connect'))}</button>
+      ${on ? `<button type="button" class="btn" data-action="srv-cancel">${esc(t('cancel'))}</button>` : ''}
+    </div>
+    ${moving ? `<p class="hint">${esc(t('srvMoveWhy'))}</p>` : ''}
+  </form>`;
+}
+async function saveServer(form) {
+  if (ui.srvBusy) return;
+  ui.srvDraft = { url: form.url.value, key: form.key.value };
+  ui.srvBusy = true;
+  clearTimeout(syncTimer);
+  // Redraws only this page: the rest of the app stays usable while the photos are copied.
+  const say = (...m) => { ui.srvMsg = m; if (route().name === 'settings' && route().id === 'sync') render(); };
+  try {
+    if (await connectServer(ui.srvDraft.url, ui.srvDraft.key, say)) { ui.srvEdit = false; ui.srvDraft = null; }
+  } finally { ui.srvBusy = false; render(); }
+  if (serverOn()) runSync();
+}
+async function stopServer() {
+  if (ui.srvBusy) return;
+  ui.srvBusy = true; render();
+  let left = false;
+  try { left = await leaveServer(prefetchAll); } finally { ui.srvBusy = false; }
+  ui.srvMsg = null;
+  if (!left) toast(t('srvOffWait'));
+  render(); updateSyncBadge();
+  if (left) runSync();
+}
+
 function syncSettings() {
   const s = state.settings;
   const last = state.meta.lastSync ? new Date(state.meta.lastSync).toLocaleString(getLang()) : t('never');
-  return `
+  const server = `<div class="field-label">${esc(t('srvTitle'))}</div>${serverSettings()}`;
+  if (serverOn()) return server;
+  return `${server}
+  <div class="field-label">GitHub</div>
   ${isConnected() && !ui.ghEdit ? `
   <div class="gh-card">
     <p class="conn good">✓ ${esc(t('connectedTo'))} <strong>${esc(s.owner)}/${esc(s.repo)}</strong>${s.branch && s.branch !== 'main' ? ` (${esc(s.branch)})` : ''}</p>
@@ -3828,6 +3896,8 @@ function onViewSubmit(e) {
     });
   } else if (form.id === 'edit-form') {
     saveRecipe(form);
+  } else if (form.id === 'srv-form') {
+    saveServer(form);
   } else if (form.id === 'gh-form') {
     saveGithub(form);
   }
@@ -4240,6 +4310,11 @@ function onViewClick(e) {
       });
       break;
     }
+    case 'srv-edit': ui.srvEdit = true; ui.srvMsg = null; render(); break;
+    case 'srv-cancel': ui.srvEdit = false; ui.srvMsg = null; ui.srvDraft = null; render(); break;
+    case 'srv-off':
+      askConfirm({ text: t('srvOffQ'), ok: t('srvOff'), danger: true }).then((ok) => { if (ok) stopServer(); });
+      break;
     case 'gh-edit': ui.ghEdit = true; ui.connMsg = ''; render(); break;
     case 'gh-cancel': ui.ghEdit = false; ui.connMsg = ''; render(); break;
     case 'gh-disconnect':
@@ -5007,12 +5082,16 @@ function saveRecipe(form) {
 
 /** Empty this device: every collection, the photos, what's waiting to upload. Settings (repo, token, language) stay. */
 async function wipeLocalData() {
-  for (const c of COLLECTIONS) await replaceCollection(c, []);
-  for (const k of await kvKeys('img:')) await kvDel(k);
-  await kvDel('pendingPhotos');
-  clearPhotoCache();
-  await clearFileCache();
-  await saveMeta({ dirty: false, lastSync: null, lastError: null, fileSizes: null });
+  // a sync still on its way must not bring the data back while the device empties
+  await pauseSync();
+  try {
+    await emptyCollections();
+    for (const k of await kvKeys('img:')) await kvDel(k);
+    await kvDel('pendingPhotos');
+    clearPhotoCache();
+    await clearFileCache();
+    await saveMeta({ dirty: false, lastSync: null, lastError: null, fileSizes: null });
+  } finally { resumeSync(); }
   ui.edit = null; ui.sel = null; ui.listQ = ''; ui.pantryQ = ''; ui.putaway = null; ui.filters = null; ui.search = '';
 }
 
@@ -5170,8 +5249,12 @@ async function start() {
     if (document.visibilityState !== 'visible') return;
     const pending = live('queue').some((q) => q.status === 'pending');
     const now = Date.now();
-    if (pending || now - (start.lastPoll || 0) > 60_000) { start.lastPoll = now; runSync(); }
+    if ((pending && !serverOn()) || now - (start.lastPoll || 0) > 60_000) { start.lastPoll = now; runSync(); }
   }, 15_000);
+  startLive(runSync);
+  startNeighbours();
+  // leaving the app: what is waiting goes now, before the phone puts it to sleep
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && serverOn() && pendingCount()) runSync(); });
   setupUpdates();
 }
 

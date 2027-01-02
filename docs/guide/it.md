@@ -13,7 +13,7 @@ Tutto quello che serve per configurare Ricette e usarlo ogni giorno: le ricette,
 
 Ricette raccoglie le tue ricette e le tiene insieme a quello che hai in casa. Le importi da un link, da una foto o da un libro intero, le scrivi a mano, e le dividi tra **Preferite**, quelle che rifai, e **Da provare**. Accanto ci sono la **lista della spesa** e la **dispensa**: ogni ricetta sa cosa ti manca, e con un tocco lo mette in lista.
 
-Funziona nel browser, su telefono o computer, e si installa come un'app normale. I dati restano tuoi: stanno sui tuoi dispositivi e in uno spazio privato su GitHub che vedi solo tu. Non c'è un account da noi e niente da pagare.
+Funziona nel browser, su telefono o computer, e si installa come un'app normale. I dati restano tuoi: stanno sui tuoi dispositivi e in uno spazio privato che vedi solo tu, su GitHub o su un [server tuo](#6-facoltativo-il-tuo-server). Non c'è un account da noi e niente da pagare.
 
 Cosa non è: non è un sito di ricette e non ti propone piatti che non hai scelto tu. Non pianifica i pasti della settimana: lo fa l'app Everyday, che usa le ricette di Ricette (vedi [Con Everyday](#con-everyday)).
 
@@ -33,7 +33,7 @@ Apri l'indirizzo dell'app in Chrome sul telefono, o in un browser qualsiasi sul 
 
 1. Su GitHub crea un repository privato e vuoto, ad esempio `ricette-data`. Un repository è una cartella su GitHub.
 2. Crea un token di accesso (GitHub → Settings → Developer settings → Fine-grained tokens) che possa leggere e scrivere i *Contents* di quel repository. Un token è come una password fatta per le app.
-3. In Impostazioni → *Collegamento GitHub* scrivi il tuo *Utente GitHub*, il *Repository* e il *Token di accesso*, poi tocca *Salva e verifica*.
+3. In Impostazioni → *Collegamento* scrivi il tuo *Utente GitHub*, il *Repository* e il *Token di accesso*, poi tocca *Salva e verifica*.
 
 ![Utente, repository e token](guide/it/01-sync-form.webp)
 
@@ -57,7 +57,18 @@ In Impostazioni → *Ricette* → *Persone* scegli per quante persone cucini di 
 
 ### 5. Una seconda persona
 
-Ognuno ha il suo repository e il suo token. Sul suo telefono apri lo stesso indirizzo e collega il suo repository. Se il dispositivo conteneva i dati di qualcun altro, l'app chiede se partire vuoto: scegli quello. *Svuota questo dispositivo*, in *Collegamento GitHub*, fa lo stesso quando vuoi.
+Ognuno ha il suo repository e il suo token. Sul suo telefono apri lo stesso indirizzo e collega il suo repository. Se il dispositivo conteneva i dati di qualcun altro, l'app chiede se partire vuoto: scegli quello. *Svuota questo dispositivo*, in *Collegamento*, fa lo stesso quando vuoi.
+
+### 6. Facoltativo: il tuo server
+
+Se hai un NAS con il server di Everyday, anche Ricette può tenere lì i suoi dati invece che su GitHub. Le modifiche arrivano sugli altri dispositivi in pochi secondi, e senza internet si continua come prima.
+
+1. Sul server crea una chiave per Ricette. È diversa da quella di Everyday.
+2. Sincronizza con GitHub ogni dispositivo che usa Ricette, e ferma l'importatore sul NAS se ne hai uno.
+3. In Impostazioni → *Collegamento*, sotto *Il tuo server*, scrivi *Indirizzo* (inizia con https) e *Chiave di accesso*, poi tocca *Sposta qui i miei dati*. Tieni aperta l'app finché finisce: la prima volta copia anche le foto. Se si interrompe, riparte da dove era.
+4. Fai lo stesso su ogni dispositivo, nello stesso giorno: chi resta su GitHub non vede più le novità degli altri.
+
+Il repository su GitHub resta com'era, come copia di quel giorno. Da lì in poi la copia di sicurezza è quella del NAS. *Smetti di usarlo* riporta il dispositivo su GitHub, con tutto quello che c'è nel frattempo.
 
 ## Le tre schede
 
@@ -133,7 +144,7 @@ Per una ricetta da un libro o da un appunto. Tocca *Scatta o scegli le foto*: l'
 
 ![Da una foto: prima gli ingredienti](guide/it/21-add-photo.webp)
 
-Alla fine *Tutto a posto?* riassume le foto: *Rifai* cambia un gruppo, *Importa la ricetta* la manda. Se hai già il testo (Live Text, Google Lens), incollalo al primo passo in *Oppure incolla il testo*. Il testo viene letto sul tuo GitHub, non da un servizio esterno.
+Alla fine *Tutto a posto?* riassume le foto: *Rifai* cambia un gruppo, *Importa la ricetta* la manda. Se hai già il testo (Live Text, Google Lens), incollalo al primo passo in *Oppure incolla il testo*. Il testo viene letto sul tuo NAS o sul tuo GitHub, non da un servizio esterno.
 
 ### Un libro intero
 
@@ -269,17 +280,18 @@ Quello che finisce su un altro telefono, o in Everyday quando cucini, compare in
 
 ### Scontrini
 
-In ⋯ → *Leggi uno scontrino* fotografi lo scontrino dritto e ben illuminato. Viene letto sul tuo GitHub e poi cancellato; quando è pronto compare in Dispensa e lo metti via come il carrello.
+In ⋯ → *Leggi uno scontrino* fotografi lo scontrino dritto e ben illuminato. Viene letto sul tuo NAS o sul tuo GitHub e poi cancellato; quando è pronto compare in Dispensa e lo metti via come il carrello.
 
 ![Uno scontrino già letto](guide/it/47-receipt.webp)
 
 ## Con Everyday
 
-Everyday è l'app per pianificare le giornate. Le due app condividono la lista della spesa, i negozi e la dispensa, se in Everyday scrivi il repository di Ricette.
+Everyday è l'app per pianificare le giornate. Le due app condividono la lista della spesa, i negozi e la dispensa, se in Everyday colleghi Ricette: il suo repository, oppure il tuo server e la chiave di Ricette.
 
 - **La lista della spesa è una sola.** Quello che aggiungi in Everyday compare qui, e viceversa.
 - **I pasti.** In Everyday scegli una ricetta per un pasto, partendo dalle Preferite. Quando il pasto è fatto, la ricetta conta una volta in più (*cucinata 4 volte*).
 - **Mettere via.** Anche in Everyday la spesa messa via entra in dispensa, con i negozi della voce, compresi detersivi e cose per la persona, che finiscono in *Casa e pulizia*, e le cose per i bambini, che vanno in *Bambino*. Il posto in casa lo scegli in Ricette; fino ad allora vale quello indovinato.
+- **Sul telefono.** Se le hai tutte e due come app Android, Everyday legge ricette, lista e dispensa direttamente da Ricette, anche senza internet. Le modifiche passano sempre dal server.
 - **I giri di spesa.** Everyday decide quando fare la spesa; Ricette lo mostra in lista come [Prossimo giro](#il-prossimo-giro).
 
 Chi decide cosa: Ricette decide le ricette, la lista e la dispensa; Everyday decide quando cucinare e quando fare la spesa.
@@ -310,14 +322,14 @@ Su uno schermo largo Ricette usa tre colonne. A sinistra i filtri, sempre aperti
 
 ## Consigli e problemi comuni
 
-**La sincronizzazione non parte.** Controlla in Impostazioni → *Collegamento GitHub* che il token possa scrivere i *Contents* del repository e non sia scaduto. *Modifica collegamento* permette di incollarne uno nuovo.
+**La sincronizzazione non parte.** Controlla in Impostazioni → *Collegamento* che il token possa scrivere i *Contents* del repository e non sia scaduto. *Modifica collegamento* permette di incollarne uno nuovo. Se usi il tuo server, la stessa pagina dice se risponde e quante modifiche aspettano: non si perdono, partono appena torna.
 
-**Un'importazione resta in coda.** Le importazioni girano sul tuo GitHub: servono il collegamento e un minuto o due. Se una pagina non si lascia leggere, l'app lo dice in cima a *Da provare*: prova con una foto della ricetta.
+**Un'importazione resta in coda.** Le importazioni girano sul tuo NAS, che deve essere acceso, o sul tuo GitHub: servono il collegamento e un minuto o due. Se una pagina non si lascia leggere, l'app lo dice in cima a *Da provare*: prova con una foto della ricetta.
 
 **Un ingrediente finisce nel reparto sbagliato.** Tocca la voce, poi *Correggi*, e scegli il cibo giusto: vale da lì in poi, ovunque.
 
 **Ho eliminato qualcosa per sbaglio.** Tocca *Annulla* nel messaggio in basso, subito dopo.
 
-**Voglio una copia dei miei dati.** Impostazioni → *Backup* → *Scarica una copia dei dati*. Il tuo repository su GitHub contiene comunque gli stessi dati.
+**Voglio una copia dei miei dati.** Impostazioni → *Backup* → *Scarica una copia dei dati*. Anche il tuo repository su GitHub, o il tuo server, contiene gli stessi dati.
 
 **Il telefono non avvisa delle scadenze.** Le notifiche vanno attivate su ogni dispositivo, in *Dispensa e promemoria*. Su iPhone funzionano solo dall'app installata sulla schermata Home.
