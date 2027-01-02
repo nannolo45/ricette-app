@@ -1,10 +1,10 @@
 // Offline support. Each app version is cached as a whole; a new version is
 // downloaded in the background and takes over when the user taps "Update"
 // (or the next time the app is started from scratch).
-const VERSION = 'ricette-v61';
+const VERSION = 'ricette-v62';
 const SHELL = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
-  'js/app.js', 'js/theme.js', 'js/store.js', 'js/sync.js', 'js/parse.js', 'js/i18n.js', 'js/photos.js', 'js/expiry.js', 'js/barcode.js', 'js/scanner.js', 'js/products.js', 'js/recipe-text.js', 'js/dish-image.js', 'js/recipe-tools.js', 'js/categories.js', 'js/sortable.js', 'js/nutrition.js', 'js/online.js', 'js/times.js', 'js/geo.js', 'js/book-fix.js', 'js/shops.js', 'js/shoplist.js', 'js/depts.js', 'js/shop-status.js', 'js/shell.js', 'js/ui/dialogs.js', 'js/recipe-stage.js', 'js/ui/format.js', 'js/ui/empty.js', 'js/views/recipe.js', 'js/views/edit.js', 'js/shoplist-ui.js', 'js/foods.js', 'js/kitchen.js', 'css/shoplist.css', 'guide-it.html', 'guide-en.html', 'guide-de.html',
+  'js/app.js', 'js/theme.js', 'js/store.js', 'js/sync.js', 'js/merge.js', 'js/server.js', 'js/connection.js', 'js/neighbours.js', 'js/parse.js', 'js/i18n.js', 'js/photos.js', 'js/expiry.js', 'js/barcode.js', 'js/scanner.js', 'js/products.js', 'js/recipe-text.js', 'js/dish-image.js', 'js/recipe-tools.js', 'js/categories.js', 'js/sortable.js', 'js/nutrition.js', 'js/online.js', 'js/times.js', 'js/geo.js', 'js/book-fix.js', 'js/shops.js', 'js/shoplist.js', 'js/depts.js', 'js/shop-status.js', 'js/shell.js', 'js/ui/dialogs.js', 'js/recipe-stage.js', 'js/ui/format.js', 'js/ui/empty.js', 'js/views/recipe.js', 'js/views/edit.js', 'js/shoplist-ui.js', 'js/foods.js', 'js/kitchen.js', 'css/shoplist.css', 'guide-it.html', 'guide-en.html', 'guide-de.html',
   'icons/ricette-192.png', 'icons/ricette-512.png', 'icons/ricette-maskable-512.png', 'icons/ricette-180.png',
 ];
 
@@ -41,7 +41,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin) return; // GitHub API etc. go straight to network
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/')) return; // GitHub API etc. go straight to network
 
   event.respondWith((async () => {
     const cache = await caches.open(VERSION);

@@ -123,6 +123,19 @@ your `data/` files, so copying it can't overwrite your recipes. (`ricette-data/.
 delete are listed in the version's entry below. (Older entries say "copy the contents of `app/`": earlier zips had
 an extra `app/` folder.)
 
+- **Your own server instead of GitHub (v62, Jan 2):** Ricette can keep its data on Everyday's server
+  (`nannolo45/everyday-app`, `server/`) on your NAS. Until you turn it on in *Settings → Connection* (it was *GitHub
+  connection*) nothing changes. The move copies everything from the repository, photos included, and doesn't touch it.
+  To move, all on the same day:
+  1. On the NAS, Everyday's server v141 or newer, reachable over https, with a key for Ricette:
+     `docker exec everyday node /app/now/server/server.mjs user add ricette`.
+  2. Sync every device with GitHub, let the import queue run empty, then stop the importer's container.
+  3. On every device: *Settings → Connection → Your own server*, address and key, *Move my data here*.
+  4. Put the server in the importer's `compose.yaml` and start it again (data repository: `nas/README.md`).
+  5. In Everyday, *Settings → Advanced → Ricette*, connect it to the same server with Ricette's key.
+
+  On Android, Everyday reads Ricette's data straight from the app on the phone, and only Everyday can
+  (`SharedProvider.java` checks the app's signature). After the move the NAS's backup is your backup.
 - **Step photos from GialloZafferano (v61, Dec 30):** a recipe imported from a link now brings the photos of each
   step, shown under that step (tap one to enlarge); before, only the dish photo came over. The loose numbers in the
   text ("noce moscata 1") were references to those photos and are taken out. Other sites work too when they give a
@@ -501,6 +514,12 @@ When you paste a link, it goes into `data/import-queue.json`. The importer then 
 the recipe data most recipe sites embed, saves the recipe and a copy of its photo, and about a minute
 later it shows up in the app.
 
+With your own server (v62) the same records and pictures live there instead, and the importer reads and writes the
+server (`nas/server.mjs`). In the app: `js/server.js` talks to it, `js/connection.js` does the move, `js/store.js` keeps
+the edits that still have to go up, `js/merge.js` joins two edits of the same thing (the same file as Everyday's: change
+both), and `js/neighbours.js` shares the data with Everyday on the phone. `tools/test/server-sync.mjs` tests it all
+against the real server: `EVERYDAY=/path/to/everyday-app node tools/test/server-sync.mjs all`.
+
 ## Public or private?
 
 On a free GitHub account, the website can only be published from a **public** repository.
@@ -551,7 +570,7 @@ Expiry notifications are the browser version's for now.
 - **On a computer** (Node 24, JDK 21, Android SDK): `tools/apk/build.sh`, with `RICETTE_KEYSTORE` and
   `RICETTE_KEYSTORE_PASSWORD` set for a signed APK.
 - **What's where:** `package.json`, `capacitor.config.json`, `android/` (the Android project; the share intent is in
-  `MainActivity.java`, permissions in `AndroidManifest.xml`), `tools/apk/` (build scripts). `www/` and
+  `MainActivity.java`, what Everyday may read in `SharedProvider.java`, permissions in `AndroidManifest.xml`), `tools/apk/` (build scripts). `www/` and
   `node_modules/` are made by the build and not kept in git.
 
 ## Recipes from photos: what to expect

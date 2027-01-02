@@ -13,7 +13,7 @@ Everything you need to set up Ricette and use it every day: your recipes, the sh
 
 Ricette keeps your recipes together with what's in your kitchen. You bring them in from a link, a photo or a whole cookbook, or type them yourself, and sort them into **Favourites**, the ones you make again, and **To try**. Next to them sit the **shopping list** and the **pantry**: every recipe knows what you're missing, and one tap puts it on the list.
 
-It runs in the browser, on a phone or a computer, and installs like any other app. Your data stays yours: it lives on your devices and in a private space on GitHub that only you can see. There's no account with us and nothing to pay.
+It runs in the browser, on a phone or a computer, and installs like any other app. Your data stays yours: it lives on your devices and in a private space that only you can see, on GitHub or on [a server of your own](#6-optional-your-own-server). There's no account with us and nothing to pay.
 
 What it isn't: it isn't a recipe website, and it won't suggest dishes you didn't pick. It doesn't plan the week's meals either: the Everyday app does that, using your recipes from Ricette (see [With Everyday](#with-everyday)).
 
@@ -33,7 +33,7 @@ This is where your data is saved, and how your phone and computer stay in step. 
 
 1. On GitHub, create an empty private repository, for example `ricette-data`. A repository is just a folder on GitHub.
 2. Create an access token (GitHub → Settings → Developer settings → Fine-grained tokens) that can read and write the *Contents* of that repository. A token is like a password made for apps.
-3. In Settings → *GitHub connection*, enter your *GitHub user*, the *Repository* and the *Access token*, then tap *Save and check*.
+3. In Settings → *Connection*, enter your *GitHub user*, the *Repository* and the *Access token*, then tap *Save and check*.
 
 ![User, repository and token](guide/en/01-sync-form.webp)
 
@@ -57,7 +57,18 @@ In Settings → *Recipes* → *People*, choose how many people you usually cook 
 
 ### 5. A second person
 
-Everyone has their own repository and token. On their phone, open the same address and connect their repository. If the device held someone else's data, the app asks whether to start empty: choose that. *Empty this device*, under *GitHub connection*, does the same whenever you like.
+Everyone has their own repository and token. On their phone, open the same address and connect their repository. If the device held someone else's data, the app asks whether to start empty: choose that. *Empty this device*, under *Connection*, does the same whenever you like.
+
+### 6. Optional: your own server
+
+If you have a NAS with Everyday's server, Ricette can keep its data there too, instead of on GitHub. Changes reach your other devices within seconds, and without internet you carry on as before.
+
+1. On the server, make a key for Ricette. It's a different one from Everyday's.
+2. Sync every device that uses Ricette with GitHub, and stop the importer on the NAS if you have one.
+3. In Settings → *Connection*, under *Your own server*, enter the *Address* (it starts with https) and the *Access key*, then tap *Move my data here*. Keep the app open until it finishes: the first time it copies the photos too. If it is interrupted, it carries on from there.
+4. Do the same on every device, on the same day: one that stays on GitHub no longer sees what the others change.
+
+The repository on GitHub stays as it was, as a copy of that day. From then on, your backup is the NAS's. *Stop using it* takes the device back to GitHub, with everything added in the meantime.
 
 ## The three tabs
 
@@ -133,7 +144,7 @@ For a recipe in a book or a handwritten note. Tap *Take or choose photos*: the a
 
 ![From a photo: the ingredients first](guide/en/21-add-photo.webp)
 
-At the end, *All good?* sums up the photos: *Redo* changes a group, *Import the recipe* sends it. If you already have the text (Live Text, Google Lens), paste it at the first step under *Or paste the text*. The text is read on your own GitHub, not by an outside service.
+At the end, *All good?* sums up the photos: *Redo* changes a group, *Import the recipe* sends it. If you already have the text (Live Text, Google Lens), paste it at the first step under *Or paste the text*. The text is read on your own NAS or GitHub, not by an outside service.
 
 ### A whole cookbook
 
@@ -269,17 +280,18 @@ Anything that runs out on another phone, or in Everyday when you cook, shows at 
 
 ### Receipts
 
-Under ⋯ → *Read a receipt*, photograph the receipt straight and well lit. It's read on your GitHub and then deleted; when it's ready it shows up in Pantry, and you put it away like the cart.
+Under ⋯ → *Read a receipt*, photograph the receipt straight and well lit. It's read on your NAS or GitHub and then deleted; when it's ready it shows up in Pantry, and you put it away like the cart.
 
 ![A receipt that has been read](guide/en/47-receipt.webp)
 
 ## With Everyday
 
-Everyday is the app for planning your days. The two share the shopping list, the shops and the pantry once you enter Ricette's repository in Everyday.
+Everyday is the app for planning your days. The two share the shopping list, the shops and the pantry once you connect Ricette in Everyday: its repository, or your server and Ricette's key.
 
 - **There's one shopping list.** What you add in Everyday shows up here, and the other way round.
 - **Meals.** In Everyday you pick a recipe for a meal, starting from your Favourites. When the meal is done, the recipe counts one more time (*cooked 4 times*).
 - **Putting away.** In Everyday too, shopping you put away goes into the pantry, with the item's shops, cleaning and toiletries included: they land in *Home & cleaning*, and baby things, which go to *Baby*. You choose its place at home in Ricette; until then the guess applies.
+- **On the phone.** If you have both as Android apps, Everyday reads the recipes, the list and the pantry straight from Ricette, even without internet. Changes always go through the server.
 - **Shopping trips.** Everyday decides when to go shopping; Ricette shows it on the list as the [next trip](#the-next-trip).
 
 Who decides what: Ricette decides the recipes, the list and the pantry; Everyday decides when to cook and when to shop.
@@ -310,14 +322,14 @@ On a wide screen Ricette uses three columns. On the left, the filters, always op
 
 ## Tips and troubleshooting
 
-**Sync doesn't start.** In Settings → *GitHub connection*, check that the token can write the repository's *Contents* and hasn't expired. *Change connection* lets you paste a new one.
+**Sync doesn't start.** In Settings → *Connection*, check that the token can write the repository's *Contents* and hasn't expired. *Change connection* lets you paste a new one. If you use your own server, the same page says whether it answers and how many changes are waiting: they aren't lost, they go up as soon as it is back.
 
-**An import stays in the queue.** Imports run on your GitHub: they need the connection and a minute or two. If a page can't be read, the app says so at the top of *To try*: try a photo of the recipe instead.
+**An import stays in the queue.** Imports run on your NAS, which has to be on, or on your GitHub: they need the connection and a minute or two. If a page can't be read, the app says so at the top of *To try*: try a photo of the recipe instead.
 
 **An ingredient lands in the wrong aisle.** Tap the item, then *Fix*, and pick the right food: it applies from then on, everywhere.
 
 **I deleted something by mistake.** Tap *Undo* in the message at the bottom, straight away.
 
-**I want a copy of my data.** Settings → *Backup* → *Download a copy of your data*. Your GitHub repository holds the same data anyway.
+**I want a copy of my data.** Settings → *Backup* → *Download a copy of your data*. Your GitHub repository, or your server, holds the same data anyway.
 
 **My phone doesn't warn me about expiry dates.** Notifications have to be turned on on each device, in *Pantry and reminders*. On an iPhone they only work from the app installed on the Home Screen.

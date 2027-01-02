@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SharedPlugin.class); // what Everyday on this phone may read, and the other way round (js/neighbours.js)
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         String shared = sharedText(getIntent());

@@ -30,11 +30,11 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <p><strong>You're reading the guide for a computer.</strong> The pictures show the app on a wide screen: filters on the left, the tab in the middle and a panel on the right (see <a href="#on-a-computer">On a computer</a>). Where the guide says <em>tap</em>, on a computer it's a click. At the top, <strong>📱 Phone</strong> shows the guide for a phone (your choice is kept). Click a picture to enlarge it.</p>
 </div>
 <div class="phone-only">
-<p><em>This is the guide for a phone. At the top, </em><em>💻 Computer</em><em> shows the one for a computer.</em></p>
+<p><em>This is the guide for a phone. At the top, <strong>💻 Computer</strong> shows the one for a computer.</em></p>
 </div>
 <h2 id="what-ricette-is">What Ricette is</h2>
 <p>Ricette keeps your recipes together with what's in your kitchen. You bring them in from a link, a photo or a whole cookbook, or type them yourself, and sort them into <strong>Favourites</strong>, the ones you make again, and <strong>To try</strong>. Next to them sit the <strong>shopping list</strong> and the <strong>pantry</strong>: every recipe knows what you're missing, and one tap puts it on the list.</p>
-<p>It runs in the browser, on a phone or a computer, and installs like any other app. Your data stays yours: it lives on your devices and in a private space on GitHub that only you can see. There's no account with us and nothing to pay.</p>
+<p>It runs in the browser, on a phone or a computer, and installs like any other app. Your data stays yours: it lives on your devices and in a private space that only you can see, on GitHub or on <a href="#6-optional-your-own-server">a server of your own</a>. There's no account with us and nothing to pay.</p>
 <p>What it isn't: it isn't a recipe website, and it won't suggest dishes you didn't pick. It doesn't plan the week's meals either: the Everyday app does that, using your recipes from Ricette (see <a href="#with-everyday">With Everyday</a>).</p>
 <h2 id="first-setup">First setup</h2>
 <p>It takes ten minutes and a GitHub account (free). Everything happens in Settings: tap the gear at the top right. Settings is a short list, and each entry opens its own page; where a page covers several things (like <em>Recipes</em>), it is a list itself. The card at the top says whether your data is synced, with <em>Sync now</em>.</p>
@@ -46,7 +46,7 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <ol>
 <li>On GitHub, create an empty private repository, for example <code>ricette-data</code>. A repository is just a folder on GitHub.</li>
 <li>Create an access token (GitHub → Settings → Developer settings → Fine-grained tokens) that can read and write the <em>Contents</em> of that repository. A token is like a password made for apps.</li>
-<li>In Settings → <em>GitHub connection</em>, enter your <em>GitHub user</em>, the <em>Repository</em> and the <em>Access token</em>, then tap <em>Save and check</em>.</li>
+<li>In Settings → <em>Connection</em>, enter your <em>GitHub user</em>, the <em>Repository</em> and the <em>Access token</em>, then tap <em>Save and check</em>.</li>
 </ol>
 <p><img class="ph" loading="lazy" alt="User, repository and token" src="guide/en/01-sync-form.webp" /><img class="dk" loading="lazy" alt="User, repository and token" src="guide/en/desk/01-sync-form.webp" /></p>
 <p>When it works, the page says <strong>Connected</strong> and the label at the top turns green. The token stays on this device only: repeat this step on every phone or computer you use.</p>
@@ -59,7 +59,16 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <p><img class="ph" loading="lazy" alt="Language and appearance" src="guide/en/05-settings-look.webp" /><img class="dk" loading="lazy" alt="Language and appearance" src="guide/en/desk/05-settings-look.webp" /></p>
 <p><img class="ph" loading="lazy" alt="People for every recipe" src="guide/en/06-settings-people.webp" /><img class="dk" loading="lazy" alt="People for every recipe" src="guide/en/desk/06-settings-people.webp" /></p>
 <h3 id="5-a-second-person">5. A second person</h3>
-<p>Everyone has their own repository and token. On their phone, open the same address and connect their repository. If the device held someone else's data, the app asks whether to start empty: choose that. <em>Empty this device</em>, under <em>GitHub connection</em>, does the same whenever you like.</p>
+<p>Everyone has their own repository and token. On their phone, open the same address and connect their repository. If the device held someone else's data, the app asks whether to start empty: choose that. <em>Empty this device</em>, under <em>Connection</em>, does the same whenever you like.</p>
+<h3 id="6-optional-your-own-server">6. Optional: your own server</h3>
+<p>If you have a NAS with Everyday's server, Ricette can keep its data there too, instead of on GitHub. Changes reach your other devices within seconds, and without internet you carry on as before.</p>
+<ol>
+<li>On the server, make a key for Ricette. It's a different one from Everyday's.</li>
+<li>Sync every device that uses Ricette with GitHub, and stop the importer on the NAS if you have one.</li>
+<li>In Settings → <em>Connection</em>, under <em>Your own server</em>, enter the <em>Address</em> (it starts with https) and the <em>Access key</em>, then tap <em>Move my data here</em>. Keep the app open until it finishes: the first time it copies the photos too. If it is interrupted, it carries on from there.</li>
+<li>Do the same on every device, on the same day: one that stays on GitHub no longer sees what the others change.</li>
+</ol>
+<p>The repository on GitHub stays as it was, as a copy of that day. From then on, your backup is the NAS's. <em>Stop using it</em> takes the device back to GitHub, with everything added in the meantime.</p>
 <h2 id="the-three-tabs">The three tabs</h2>
 <table>
 <thead>
@@ -125,7 +134,7 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <li><strong>The dish:</strong> optional. It becomes the cover and isn't read; with <em>Skip</em> I'll look for one.</li>
 </ol>
 <p><img class="ph" loading="lazy" alt="From a photo: the ingredients first" src="guide/en/21-add-photo.webp" /><img class="dk" loading="lazy" alt="From a photo: the ingredients first" src="guide/en/desk/21-add-photo.webp" /></p>
-<p>At the end, <em>All good?</em> sums up the photos: <em>Redo</em> changes a group, <em>Import the recipe</em> sends it. If you already have the text (Live Text, Google Lens), paste it at the first step under <em>Or paste the text</em>. The text is read on your own GitHub, not by an outside service.</p>
+<p>At the end, <em>All good?</em> sums up the photos: <em>Redo</em> changes a group, <em>Import the recipe</em> sends it. If you already have the text (Live Text, Google Lens), paste it at the first step under <em>Or paste the text</em>. The text is read on your own NAS or GitHub, not by an outside service.</p>
 <h3 id="a-whole-cookbook">A whole cookbook</h3>
 <p><em>Book</em> imports an entire cookbook, PDF or EPUB. Every recipe in it becomes a recipe of its own, with the book's page number and its picture when there is one. A book of a few hundred pages can take an hour.</p>
 <p><img class="ph" loading="lazy" alt="Book: a whole PDF or EPUB" src="guide/en/22-add-book.webp" /><img class="dk" loading="lazy" alt="Book: a whole PDF or EPUB" src="guide/en/desk/22-add-book.webp" /></p>
@@ -226,14 +235,15 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <p><strong>Filters</strong> picks the view (aisles, expiry, stock, A–Z) and the filters <em>Expiring</em>, <em>Expired</em>, <em>Running low</em> and <em>Out</em>, together if you like. <em>Recipes with what you have</em> opens Recipes with <em>With the pantry</em> on.</p>
 <p><img class="ph" loading="lazy" alt="Only what's expiring" src="guide/en/44-pantry-filters.webp" /><img class="dk" loading="lazy" alt="Only what's expiring" src="guide/en/desk/44-pantry-filters.webp" /></p>
 <h3 id="receipts">Receipts</h3>
-<p>Under ⋯ → <em>Read a receipt</em>, photograph the receipt straight and well lit. It's read on your GitHub and then deleted; when it's ready it shows up in Pantry, and you put it away like the cart.</p>
+<p>Under ⋯ → <em>Read a receipt</em>, photograph the receipt straight and well lit. It's read on your NAS or GitHub and then deleted; when it's ready it shows up in Pantry, and you put it away like the cart.</p>
 <p><img class="ph" loading="lazy" alt="A receipt that has been read" src="guide/en/47-receipt.webp" /><img class="dk" loading="lazy" alt="A receipt that has been read" src="guide/en/desk/47-receipt.webp" /></p>
 <h2 id="with-everyday">With Everyday</h2>
-<p>Everyday is the app for planning your days. The two share the shopping list, the shops and the pantry once you enter Ricette's repository in Everyday.</p>
+<p>Everyday is the app for planning your days. The two share the shopping list, the shops and the pantry once you connect Ricette in Everyday: its repository, or your server and Ricette's key.</p>
 <ul>
 <li><strong>There's one shopping list.</strong> What you add in Everyday shows up here, and the other way round.</li>
 <li><strong>Meals.</strong> In Everyday you pick a recipe for a meal, starting from your Favourites. When the meal is done, the recipe counts one more time (<em>cooked 4 times</em>).</li>
 <li><strong>Putting away.</strong> In Everyday too, shopping you put away goes into the pantry, with the item's shops, cleaning and toiletries included: they land in <em>Home &amp; cleaning</em>, and baby things, which go to <em>Baby</em>. You choose its place at home in Ricette; until then the guess applies.</li>
+<li><strong>On the phone.</strong> If you have both as Android apps, Everyday reads the recipes, the list and the pantry straight from Ricette, even without internet. Changes always go through the server.</li>
 <li><strong>Shopping trips.</strong> Everyday decides when to go shopping; Ricette shows it on the list as the <a href="#the-next-trip">next trip</a>.</li>
 </ul>
 <p>Who decides what: Ricette decides the recipes, the list and the pantry; Everyday decides when to cook and when to shop.</p>
@@ -253,11 +263,11 @@ html.desk .desk-only{background:var(--card);border-radius:14px;padding:2px 16px}
 <p><img loading="lazy" class="wide" alt="Shopping on a computer" src="guide/en/61-wide-list.webp" /></p>
 <p><img loading="lazy" class="wide" alt="Pantry on a computer" src="guide/en/62-wide-pantry.webp" /></p>
 <h2 id="tips-and-troubleshooting">Tips and troubleshooting</h2>
-<p><strong>Sync doesn't start.</strong> In Settings → <em>GitHub connection</em>, check that the token can write the repository's <em>Contents</em> and hasn't expired. <em>Change connection</em> lets you paste a new one.</p>
-<p><strong>An import stays in the queue.</strong> Imports run on your GitHub: they need the connection and a minute or two. If a page can't be read, the app says so at the top of <em>To try</em>: try a photo of the recipe instead.</p>
+<p><strong>Sync doesn't start.</strong> In Settings → <em>Connection</em>, check that the token can write the repository's <em>Contents</em> and hasn't expired. <em>Change connection</em> lets you paste a new one. If you use your own server, the same page says whether it answers and how many changes are waiting: they aren't lost, they go up as soon as it is back.</p>
+<p><strong>An import stays in the queue.</strong> Imports run on your NAS, which has to be on, or on your GitHub: they need the connection and a minute or two. If a page can't be read, the app says so at the top of <em>To try</em>: try a photo of the recipe instead.</p>
 <p><strong>An ingredient lands in the wrong aisle.</strong> Tap the item, then <em>Fix</em>, and pick the right food: it applies from then on, everywhere.</p>
 <p><strong>I deleted something by mistake.</strong> Tap <em>Undo</em> in the message at the bottom, straight away.</p>
-<p><strong>I want a copy of my data.</strong> Settings → <em>Backup</em> → <em>Download a copy of your data</em>. Your GitHub repository holds the same data anyway.</p>
+<p><strong>I want a copy of my data.</strong> Settings → <em>Backup</em> → <em>Download a copy of your data</em>. Your GitHub repository, or your server, holds the same data anyway.</p>
 <p><strong>My phone doesn't warn me about expiry dates.</strong> Notifications have to be turned on on each device, in <em>Pantry and reminders</em>. On an iPhone they only work from the app installed on the Home Screen.</p></main><script>
 document.addEventListener('click',function(e){var z=document.querySelector('.zoom');if(z){z.remove();return;}var i=e.target.closest('main img');if(!i)return;var d=document.createElement('div');d.className='zoom';var b=document.createElement('img');b.src=i.currentSrc||i.src;b.alt=i.alt;d.appendChild(b);document.body.appendChild(d);});
 function setMode(m,keep){document.documentElement.classList.toggle('desk',m==='desk');var s=document.getElementById('mode');if(s)s.value=m;if(keep){try{localStorage.setItem('guideMode',m)}catch(e){}}}

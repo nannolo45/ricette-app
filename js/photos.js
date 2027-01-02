@@ -1,6 +1,6 @@
 // Recipe photos: resized on the device, kept in IndexedDB (so they work offline)
 // and stored in the data repo under images/.
-import { kvGet, kvSet, uid, live } from './store.js';
+import { kvChange, kvGet, kvSet, uid, live } from './store.js';
 import { fetchPhotoBlob } from './sync.js';
 
 const MAX_SIDE = 1600;
@@ -49,9 +49,7 @@ export async function addScan(captureId, file) {
 // A file to upload as is (a cookbook PDF/EPUB): waits with the photos, removed from the device once uploaded.
 export async function addUpload(path, blob) {
   await kvSet(`img:${path}`, blob);
-  const pending = (await kvGet('pendingPhotos')) || [];
-  if (!pending.includes(path)) pending.push(path);
-  await kvSet('pendingPhotos', pending);
+  await kvChange('pendingPhotos', (list) => [...new Set([...(list || []), path])]);
   return path;
 }
 
@@ -61,9 +59,7 @@ export async function isUploadPending(path) {
 
 async function storePhoto(path, blob) {
   await kvSet(`img:${path}`, blob);
-  const pending = (await kvGet('pendingPhotos')) || [];
-  pending.push(path);
-  await kvSet('pendingPhotos', pending);
+  await kvChange('pendingPhotos', (list) => [...new Set([...(list || []), path])]);
   urls.set(path, URL.createObjectURL(blob));
   return path;
 }

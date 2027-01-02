@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The other app it talks to: without this Android hides it -->
+    <queries>
+        <package android:name="io.github.nannolo45.everyday" />
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -30,6 +35,9 @@
             </intent-filter>
 
         </activity>
+
+        <!-- What this app tells Everyday on the same phone (js/neighbours.js); it checks who asks -->
+        <provider android:name=".SharedProvider" android:authorities="${applicationId}.shared" android:exported="true" tools:ignore="ExportedContentProvider" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
